@@ -1,11 +1,11 @@
 package cli.commands.inserts;
-import cli.ParsingHelper;
-import cli.commands.Command;
-import database_client.DBClient;
+import cli.commands.interfaces.WriteCommand;
+import cli.helpers.ParsingHelper;
+import database_client.DBWriter;
 import java.sql.SQLException;
-import java.util.Scanner;
+import static cli.helpers.ConsoleFeedbackHelper.success;
 
-public class InsertSpeedLimit implements Command {
+public class InsertSpeedLimit implements WriteCommand {
     private static final String KEYWORD = "insertSpeedLimit";
     private static final String DESCRIPTION =
             "Adds a speed limit to the database for a given road segment.";
@@ -21,41 +21,24 @@ public class InsertSpeedLimit implements Command {
     }
 
     @Override
-    public void execute(Scanner in, DBClient db) throws SQLException {
-        String roadName = ParsingHelper.getString(in, "Enter road name: ");
-        String roadQualifier = ParsingHelper.getString(in, "Enter road qualifier: ");
+    public void execute(ParsingHelper in, DBWriter db) throws SQLException {
+        String roadName = in.getString("Enter road name: ");
+        String roadQualifier = in.getString("Enter road qualifier: ");
 
-        Double startMeasure, endMeasure;
-        do {
-            startMeasure = ParsingHelper.getNonNegativeDouble(in, "Enter start measure: ");
-            endMeasure = ParsingHelper.getNonNegativeDouble(in, "Enter end measure: ");
+        double[] measures = in.getStartAndEndMeasures(
+            "Enter start measure: ", "Enter end measure: "
+        );
+        double startMeasure = measures[0];
+        double endMeasure = measures[1];
 
-            if (startMeasure > endMeasure) {
-                System.out.println("End measure should be greater than start measure.");
-            }
-        } while (startMeasure > endMeasure);
+        int maxKmPerHour = in.getPositiveInt(
+            "Enter the speed limit (in km/h): "
+        );
 
-        int maxKmPerHour = ParsingHelper.getPositiveInt(in, "Enter the speed limit (in km/h): ");
+        db.insertSpeedLimit(
+            roadName, roadQualifier, startMeasure, endMeasure, maxKmPerHour
+        );
 
-        try {
-            db.insertSpeedLimit(roadName, roadQualifier, startMeasure, endMeasure, maxKmPerHour);
-
-            System.out.println("Speed limit successfully inserted.");
-        } catch (SQLException e) {
-            if (e.getErrorCode() == DBClient.FOREIGN_KEY_ERROR_CODE) {
-                System.out.printf(
-                        "Could not create speed limit because no segment exists with " +
-                        "road name '%s', road qualifier '%s', and start measure '%.2f'.\n",
-                        roadName, roadQualifier, startMeasure
-                );
-            } else if (e.getErrorCode() == DBClient.PRIMARY_KEY_ERROR_CODE) {
-                System.out.println(
-                        "Could not create speed limit because one already exists with the " +
-                        "same identifier."
-                );
-            } else {
-                throw e;
-            }
-        }
+        success("Speed limit added.");
     }
 }

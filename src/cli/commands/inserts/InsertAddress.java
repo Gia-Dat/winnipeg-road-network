@@ -1,11 +1,11 @@
 package cli.commands.inserts;
-import cli.ParsingHelper;
-import cli.commands.Command;
-import database_client.DBClient;
+import cli.commands.interfaces.WriteCommand;
+import cli.helpers.ParsingHelper;
+import database_client.DBWriter;
 import java.sql.SQLException;
-import java.util.Scanner;
+import static cli.helpers.ConsoleFeedbackHelper.success;
 
-public class InsertAddress implements Command {
+public class InsertAddress implements WriteCommand {
     private static final String KEYWORD = "insertAddress";
     private static final String DESCRIPTION =
             "Adds an address to the database on a given road, in specific " +
@@ -23,88 +23,34 @@ public class InsertAddress implements Command {
     }
 
     @Override
-    public void execute(Scanner in, DBClient db) throws SQLException {
-        final double MIN_LATITUDE = -90;
-        final double MAX_LATITUDE = 90;
-        final double MIN_LONGITUDE = -180;
-        final double MAX_LONGITUDE = 180;
-
-        int streetNum = ParsingHelper.getPositiveInt(
-            in, "Enter the street number: "
+    public void execute(ParsingHelper in, DBWriter db) throws SQLException {
+        int streetNum = in.getPositiveInt("Enter the street number: ");
+        double latitude = in.getLatitude("Enter the latitude: ");
+        double longitude = in.getLongitude("Enter the longitude: ");
+        String roadName = in.getString("Enter road name: ");
+        String roadQualifier = in.getString("Enter road qualifier: ");
+        String neighbourhoodName = in.getString(
+            "Enter neighbourhood name: "
+        );
+        int neighbourhoodWardID = in.getPositiveInt(
+            "Enter neighbourhood ward ID: "
+        );
+        String schoolDivisionName = in.getString(
+            "Enter school division name: "
+        );
+        int schoolDivisionWardID = in.getPositiveInt(
+            "Enter school division ward ID: "
+        );
+        String plowZone = in.getOptionalString(
+            "Enter plow zone ID (optional): "
         );
 
-        Double latitude = null;
-        do {
-            if (latitude != null) {
-                System.out.printf(
-                    "Latitude should be between %.2f and %.2f.\n",
-                    MIN_LATITUDE, MAX_LATITUDE
-                );
-            }
-
-            latitude = ParsingHelper.getDouble(in, "Enter latitude: ");
-        } while (latitude < MIN_LATITUDE || latitude > MAX_LATITUDE);
-
-        Double longitude = null;
-        do {
-            if (longitude != null) {
-                System.out.printf(
-                    "Longitude should be between %.2f and %.2f.\n",
-                    MIN_LONGITUDE, MAX_LONGITUDE
-                );
-            }
-
-            longitude = ParsingHelper.getDouble(in, "Enter longitude: ");
-        } while (longitude < MIN_LONGITUDE || longitude > MAX_LONGITUDE);
-
-        String roadName = ParsingHelper.getString(
-            in, "Enter road name: "
-        );
-        String roadQualifier = ParsingHelper.getString(
-            in, "Enter road qualifier: "
-        );
-        String neighbourhoodName = ParsingHelper.getString(
-            in, "Enter neighbourhood name: "
-        );
-        int neighbourhoodWardID = ParsingHelper.getPositiveInt(
-            in, "Enter neighbourhood ward ID: "
-        );
-        String schoolDivisionName = ParsingHelper.getString(
-            in, "Enter school division name: "
-        );
-        int schoolDivisionWardID = ParsingHelper.getPositiveInt(
-                in, "Enter school division ward ID: "
-        );
-        String plowZone = ParsingHelper.getOptionalString(
-            in, "Enter plow zone ID (optional): "
+        db.insertAddress(
+            streetNum, latitude, longitude, roadName, roadQualifier,
+            neighbourhoodName, neighbourhoodWardID, schoolDivisionName,
+            schoolDivisionWardID, plowZone
         );
 
-        try {
-            db.insertAddress(
-                streetNum, latitude, longitude, roadName, roadQualifier,
-                neighbourhoodName, neighbourhoodWardID, schoolDivisionName,
-                schoolDivisionWardID, plowZone
-            );
-
-            System.out.println("Address successfully inserted.");
-        } catch (SQLException e) {
-            if (e.getErrorCode() == DBClient.FOREIGN_KEY_ERROR_CODE) {
-                if (plowZone == null) {
-                    plowZone = "N/A";
-                }
-
-                System.out.printf(
-                    "Could not create address because one or more of the " +
-                    "referenced entities does not exist: road ('%s', '%s'), \n" +
-                    "neighbourhood ward ('%s', '%s'), \n" +
-                    "school division ward ('%s', '%s'), \n" +
-                    "plow zone ('%s').\n",
-                    roadName, roadQualifier, neighbourhoodName, neighbourhoodWardID,
-                    schoolDivisionName, schoolDivisionWardID, plowZone
-                );
-            } else {
-                throw e;
-            }
-        }
+        success("Address added.");
     }
 }

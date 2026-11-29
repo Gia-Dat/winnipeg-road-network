@@ -1,7 +1,10 @@
 package cli.commands.inserts;
 import cli.commands.interfaces.WriteCommand;
+import cli.exceptions.PrimaryKeyException;
 import cli.helpers.ParsingHelper;
+import database_client.DBLoader;
 import database_client.DBWriter;
+import records.SchoolDivision;
 import java.sql.SQLException;
 import static cli.helpers.ConsoleFeedbackHelper.success;
 
@@ -21,13 +24,24 @@ public class InsertSchoolDivisionWard implements WriteCommand {
     }
 
     @Override
-    public void execute(ParsingHelper in, DBWriter db) throws SQLException {
-        String divisionName = in.getString(
+    public void execute(
+        ParsingHelper in, DBWriter dbw, DBLoader dbl
+    ) throws SQLException, PrimaryKeyException {
+        SchoolDivision schoolDivision = in.getSchoolDivisionAsForeignKey(
             "Enter school division name: "
         );
         int wardID = in.getPositiveInt("Enter ward ID: ");
 
-        db.insertSchoolDivisionWard(divisionName, wardID);
+        if (dbl.getSchoolDivisionWard(schoolDivision, wardID) != null) {
+            throw new PrimaryKeyException(
+                "school division ward",
+                new String[]{
+                    schoolDivision.name(), Integer.toString(wardID)
+                }
+            );
+        }
+
+        dbw.insertSchoolDivisionWard(schoolDivision.name(), wardID);
 
         success("School division ward added.");
     }

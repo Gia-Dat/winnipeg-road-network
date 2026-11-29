@@ -47,7 +47,7 @@ public class CommandExecutor {
         );
 
         String rawInput;
-        ParsingHelper parser = new ParsingHelper(in);
+        ParsingHelper parser = new ParsingHelper(in, dbl);
 
         while (true) {
             cursor();
@@ -71,7 +71,7 @@ public class CommandExecutor {
 
             try {
                 if (toExecute instanceof WriteCommand) {
-                    ((WriteCommand) toExecute).execute(parser, dbw);
+                    ((WriteCommand) toExecute).execute(parser, dbw, dbl);
                 } else if (toExecute instanceof LoadCommand) {
                     ((LoadCommand) toExecute).execute(parser, dbl);
                 } else if (toExecute instanceof EraseCommand) {
@@ -79,7 +79,7 @@ public class CommandExecutor {
                 } else {
                     error(String.format(
                         "Invalid command: '%s'. Enter '%s' for a " +
-                            "list of valid commands.",
+                        "list of valid commands.",
                         rawInput, HELP_CMD_KEYWORD
                     ));
                 }

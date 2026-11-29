@@ -1,6 +1,8 @@
 package cli.commands.inserts;
 import cli.commands.interfaces.WriteCommand;
+import cli.exceptions.PrimaryKeyException;
 import cli.helpers.ParsingHelper;
+import database_client.DBLoader;
 import database_client.DBWriter;
 import java.sql.SQLException;
 import static cli.helpers.ConsoleFeedbackHelper.success;
@@ -20,11 +22,20 @@ public class InsertPlowZone implements WriteCommand {
     }
 
     @Override
-    public void execute(ParsingHelper in, DBWriter db) throws SQLException {
+    public void execute(
+        ParsingHelper in, DBWriter dbw, DBLoader dbl
+    ) throws SQLException, PrimaryKeyException {
         String zoneID = in.getString("Enter zone ID: ");
         String zoneName = in.getString("Enter zone name: ");
 
-        db.insertPlowZone(zoneID, zoneName);
+        if (dbl.getPlowZone(zoneID) != null) {
+            throw new PrimaryKeyException(
+                "plow zone",
+                new String[]{zoneID}
+            );
+        }
+
+        dbw.insertPlowZone(zoneID, zoneName);
 
         success("Plow zone added.");
     }

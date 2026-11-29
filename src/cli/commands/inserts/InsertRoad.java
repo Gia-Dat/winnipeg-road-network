@@ -1,6 +1,8 @@
 package cli.commands.inserts;
 import cli.commands.interfaces.WriteCommand;
+import cli.exceptions.PrimaryKeyException;
 import cli.helpers.ParsingHelper;
+import database_client.DBLoader;
 import database_client.DBWriter;
 import java.sql.SQLException;
 import static cli.helpers.ConsoleFeedbackHelper.success;
@@ -20,7 +22,9 @@ public class InsertRoad implements WriteCommand {
     }
 
     @Override
-    public void execute(ParsingHelper in, DBWriter db) throws SQLException {
+    public void execute(
+        ParsingHelper in, DBWriter db, DBLoader dbl
+    ) throws SQLException, PrimaryKeyException {
         String name = in.getString("Enter road name: ");
         String qualifier = in.getString("Enter road qualifier: ");
 
@@ -29,6 +33,15 @@ public class InsertRoad implements WriteCommand {
         );
         double startMeasure = measures[0];
         double endMeasure = measures[1];
+
+        if (dbl.getRoad(name, qualifier) != null) {
+            throw new PrimaryKeyException(
+                "road",
+                new String[]{
+                    name, qualifier
+                }
+            );
+        }
 
         db.insertRoad(name, qualifier, startMeasure, endMeasure);
 

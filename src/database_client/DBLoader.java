@@ -1,5 +1,5 @@
 package database_client;
-import records.RoadInfo;
+import records.*;
 import java.sql.*;
 import java.util.ArrayList;
 
@@ -12,6 +12,302 @@ public class DBLoader {
 
     public DBLoader(Connection db) {
         this.db = db;
+    }
+
+    /**
+     * Returns the road with the given name and qualifier, or null if no
+     * such road exists.
+     */
+    public Road getRoad(String name, String qualifier) throws SQLException {
+        final String query = """
+            SELECT *
+            FROM road
+            WHERE
+                name = ? AND
+                qualifier = ?
+        """;
+
+        try (PreparedStatement statement = this.db.prepareStatement(query)) {
+            statement.setString(1, name);
+            statement.setString(2, qualifier);
+
+            ResultSet results = statement.executeQuery();
+
+            Road road = null;
+            if (results.next()) {
+                road = new Road(
+                    results.getString("name"),
+                    results.getString("qualifier"),
+                    results.getDouble("startMeasure"),
+                    results.getDouble("endMeasure")
+                );
+            }
+
+            return road;
+        }
+    }
+
+    /**
+     * Returns the segment of the given road with the given start measure, or
+     * null if no such segment exists.
+     */
+    public Segment getSegment(
+        Road road, double startMeasure
+    ) throws SQLException {
+        final String query = """
+            SELECT *
+            FROM segment
+            WHERE
+                roadName = ? AND
+                roadQualifier = ? AND
+                startMeasure = ?
+        """;
+
+        try (PreparedStatement statement = this.db.prepareStatement(query)) {
+            statement.setString(1, road.name());
+            statement.setString(2, road.qualifier());
+            statement.setDouble(3, startMeasure);
+
+            ResultSet results = statement.executeQuery();
+
+            Segment segment = null;
+            if (results.next()) {
+                segment = new Segment(
+                    road,
+                    results.getDouble("startMeasure"),
+                    results.getDouble("endMeasure"),
+                    results.getString("streetClass"),
+                    results.getInt("numLanes"),
+                    results.getBoolean("oneWay")
+                );
+            }
+
+            return segment;
+        }
+    }
+
+    /**
+     * Returns the speed limit for the given road with the given start measure,
+     * or null if no such speed limit exists.
+     */
+    public SpeedLimit getSpeedLimit(
+        Road road, double startMeasure
+    ) throws SQLException {
+        final String query = """
+            SELECT *
+            FROM speedLimit
+            WHERE
+                roadName = ? AND
+                roadQualifier = ? AND
+                startMeasure = ?
+        """;
+
+        try (PreparedStatement statement = this.db.prepareStatement(query)) {
+            statement.setString(1, road.name());
+            statement.setString(2, road.qualifier());
+            statement.setDouble(3, startMeasure);
+
+            ResultSet results = statement.executeQuery();
+
+            SpeedLimit speedLimit = null;
+            if (results.next()) {
+                speedLimit = new SpeedLimit(
+                    road,
+                    results.getDouble("startMeasure"),
+                    results.getDouble("endMeasure"),
+                    results.getInt("maxKmPerHour")
+                );
+            }
+
+            return speedLimit;
+        }
+    }
+
+    /**
+     * Returns the school zone corresponding to the given speed limit, or
+     * null if no such school zone exists.
+     */
+    public SchoolZone getSchoolZone(
+        SpeedLimit speedLimit
+    ) throws SQLException {
+        final String query = """
+            SELECT *
+            FROM schoolZone
+            WHERE 
+                roadName = ? AND
+                roadQualifier = ? AND
+                startMeasure = ?
+        """;
+
+        try (PreparedStatement statement = this.db.prepareStatement(query)) {
+            statement.setString(1, speedLimit.road().name());
+            statement.setString(2, speedLimit.road().qualifier());
+            statement.setDouble(3, speedLimit.startMeasure());
+
+            ResultSet results = statement.executeQuery();
+
+            SchoolZone schoolZone = null;
+            if (results.next()) {
+                schoolZone = new SchoolZone(
+                    speedLimit,
+                    results.getString("schoolName"),
+                    results.getString("effectiveDaysDesc"),
+                    results.getString("effectiveTimesDesc")
+                );
+            }
+
+            return schoolZone;
+        }
+    }
+
+    /**
+     * Returns the school division with the given name, or null if no such
+     * school division exists.
+     */
+    public SchoolDivision getSchoolDivision(
+        String name
+    ) throws SQLException {
+        final String query = """
+            SELECT *
+            FROM schoolDivision
+            WHERE name = ?
+        """;
+
+        try (PreparedStatement statement = this.db.prepareStatement(query)) {
+            statement.setString(1, name);
+
+            ResultSet results = statement.executeQuery();
+
+            SchoolDivision schoolDivision = null;
+            if (results.next()) {
+                schoolDivision = new SchoolDivision(
+                    results.getString("name"),
+                    results.getString("websiteUrl")
+                );
+            }
+
+            return schoolDivision;
+        }
+    }
+
+    /**
+     * Returns the school division ward with the given school division
+     * and ward ID, or null if no such school division ward exists.
+     */
+    public SchoolDivisionWard getSchoolDivisionWard(
+        SchoolDivision schoolDivision, int wardID
+    ) throws SQLException {
+        final String query = """
+            SELECT *
+            FROM schoolDivisionWard
+            WHERE
+                schoolDivisionName = ? AND
+                wardID = ?
+        """;
+
+        try (PreparedStatement statement = this.db.prepareStatement(query)) {
+            statement.setString(1, schoolDivision.name());
+            statement.setInt(2, wardID);
+
+            ResultSet results = statement.executeQuery();
+
+            SchoolDivisionWard schoolDivisionWard = null;
+            if (results.next()) {
+                schoolDivisionWard = new SchoolDivisionWard(
+                    schoolDivision, wardID
+                );
+            }
+
+            return schoolDivisionWard;
+        }
+    }
+
+    /**
+     * Returns the neighbourhood with the given name, or null if no such
+     * neighbourhood exists.
+     */
+    public Neighbourhood getNeighbourhood(String name) throws SQLException {
+        final String query = """
+            SELECT *
+            FROM neighbourhood
+            WHERE
+                name = ?
+        """;
+
+        try (PreparedStatement statement = this.db.prepareStatement(query)) {
+            statement.setString(1, name);
+
+            ResultSet results = statement.executeQuery();
+
+            Neighbourhood neighbourhood = null;
+            if (results.next()) {
+                neighbourhood = new Neighbourhood(
+                    results.getString("name")
+                );
+            }
+
+            return neighbourhood;
+        }
+    }
+
+    /**
+     * Returns the neighbourhood ward with the given neighbourhood and ward
+     * ID, or null if no such neighbourhood ward exists.
+     */
+    public NeighbourhoodWard getNeighbourhoodWard(
+        Neighbourhood neighbourhood, int wardID
+    ) throws SQLException {
+        final String query = """
+            SELECT *
+            FROM neighbourhoodWard
+            WHERE
+                neighbourhoodName = ? AND
+                wardID = ?
+        """;
+
+        try (PreparedStatement statement = this.db.prepareStatement(query)) {
+            statement.setString(1, neighbourhood.name());
+            statement.setInt(2, wardID);
+
+            ResultSet results = statement.executeQuery();
+
+            NeighbourhoodWard neighbourhoodWard = null;
+            if (results.next()) {
+                neighbourhoodWard = new NeighbourhoodWard(
+                    neighbourhood, wardID
+                );
+            }
+
+            return neighbourhoodWard;
+        }
+    }
+
+    /**
+     * Returns the plow zone with the given zone ID, or null if no such plow
+     * zone exists.
+     */
+    public PlowZone getPlowZone(String zoneID) throws SQLException {
+        final String query = """
+            SELECT *
+            FROM plowZone
+            WHERE zoneID = ?
+        """;
+
+        try (PreparedStatement statement = this.db.prepareStatement(query)) {
+            statement.setString(1, zoneID);
+
+            ResultSet results = statement.executeQuery();
+
+            PlowZone plowZone = null;
+            if (results.next()) {
+                plowZone = new PlowZone(
+                    results.getString("zoneID"),
+                    results.getString("name")
+                );
+            }
+
+            return plowZone;
+        }
     }
 
     /***
@@ -59,6 +355,10 @@ public class DBLoader {
         }
     }
 
+    /**
+     * Returns detailed information for the first 30 segments of the road with
+     * the given name (including speed limit information).
+     */
     public ArrayList<RoadInfo> getRoadInfo(
         String roadName
     ) throws SQLException {

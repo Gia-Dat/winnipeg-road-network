@@ -1,7 +1,6 @@
 package cli.commands.interfaces;
 import cli.helpers.ParsingHelper;
 import database_client.DBLoader;
-import database_client.DBWriter;
 import java.sql.SQLException;
 
 /**

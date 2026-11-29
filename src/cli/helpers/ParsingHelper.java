@@ -1,4 +1,8 @@
 package cli.helpers;
+import database_client.DBLoader;
+import records.*;
+
+import java.sql.SQLException;
 import java.util.Scanner;
 import static cli.helpers.ConsoleFeedbackHelper.error;
 
@@ -8,9 +12,11 @@ import static cli.helpers.ConsoleFeedbackHelper.error;
  */
 public class ParsingHelper {
     private final Scanner in;
+    private final DBLoader dbl;
 
-    public ParsingHelper(Scanner in) {
+    public ParsingHelper(Scanner in, DBLoader dbl) {
         this.in = in;
+        this.dbl = dbl;
     }
 
     /**
@@ -112,7 +118,7 @@ public class ParsingHelper {
         do {
             if (raw != null) {
                 error(String.format(
-                    "'%b' is not a valid boolean value (enter %s or %s).",
+                    "'%s' is not a valid boolean value (enter %s or %s).",
                     raw, FALSE, TRUE
                 ));
             }
@@ -243,4 +249,208 @@ public class ParsingHelper {
 
         return new double[]{startMeasure, endMeasure};
     }
+
+    /**
+     * Prompts the user for the name and qualifier of a road using the given
+     * messages until they enter values corresponding to an existing road.
+     * Returns a Road object.
+     */
+    public Road getRoadAsForeignKey(
+        String roadNamePrompt, String roadQualifierPrompt
+    ) throws SQLException {
+        String roadName = null;
+        String roadQualifier = null;
+        Road road;
+
+        do {
+            if (roadName != null) {
+                error(String.format(
+                    "No road exists with name '%s' and qualifier '%s'.",
+                    roadName, roadQualifier
+                ));
+            }
+
+            roadName = getString(roadNamePrompt);
+            roadQualifier = getString(roadQualifierPrompt);
+
+            road = this.dbl.getRoad(roadName, roadQualifier);
+        } while (road == null);
+
+        return road;
+    }
+
+    /**
+     * Prompts the user for the name and qualifier of a road, then for the start
+     * measure of a speed limit using the given messages until they enter values
+     * corresponding to an existing speed limit. Returns a SpeedLimit object.
+     */
+    public SpeedLimit getSpeedLimitAsForeignKey(
+        String roadNamePrompt, String roadQualifierPrompt,
+        String startMeasurePrompt
+    ) throws SQLException {
+        Road road = getRoadAsForeignKey(roadNamePrompt, roadQualifierPrompt);
+
+        Double startMeasure = null;
+        SpeedLimit speedLimit;
+
+        do {
+            if (startMeasure != null) {
+                error(String.format(
+                    "No speed limit exists with start measure '%f' for that road.",
+                    startMeasure
+                ));
+            }
+
+            startMeasure = getNonNegativeDouble(startMeasurePrompt);
+
+            speedLimit = this.dbl.getSpeedLimit(road, startMeasure);
+        } while (speedLimit == null);
+
+        return speedLimit;
+    }
+
+    /**
+     * Prompts the user for the name of a school division until they enter
+     * a value corresponding to an existing school division. Returns a
+     * SchoolDivision object.
+     */
+    public SchoolDivision getSchoolDivisionAsForeignKey(
+        String divisionNamePrompt
+    ) throws SQLException {
+        String divisionName = null;
+        SchoolDivision schoolDivision;
+
+        do {
+            if (divisionName != null) {
+                error(String.format(
+                    "No school division exists with the name '%s'.",
+                    divisionName
+                ));
+            }
+
+            divisionName = getString(divisionNamePrompt);
+
+            schoolDivision = this.dbl.getSchoolDivision(divisionName);
+        } while (schoolDivision == null);
+
+        return schoolDivision;
+    }
+
+    /**
+     * Prompts the user for the name of a school division and the ID of a
+     * school division ward until they enter values corresponding to an existing
+     * school division ward. Returns a SchoolDivisionWard object.
+     */
+    public SchoolDivisionWard getSchoolDivisionWardAsForeignKey(
+        String divisionNamePrompt, String wardIDPrompt
+    ) throws SQLException {
+        Integer wardID = null;
+        SchoolDivisionWard ward;
+
+        do {
+            if (wardID != null) {
+                error(String.format(
+                    "No ward exists with ID '%d' for that school division.",
+                    wardID
+                ));
+            }
+
+            SchoolDivision schoolDivision = getSchoolDivisionAsForeignKey(
+                divisionNamePrompt
+            );
+            wardID = getPositiveInt(wardIDPrompt);
+
+            ward = this.dbl.getSchoolDivisionWard(schoolDivision, wardID);
+        } while (ward == null);
+
+        return ward;
+    }
+
+    /**
+     * Prompts the user for the name of a neighbourhood until they enter a
+     * value corresponding to an existing neighbourhood. Returns a
+     * Neighbourhood object.
+     */
+    public Neighbourhood getNeighbourhoodAsForeignKey(
+        String neighbourhoodNamePrompt
+    ) throws SQLException {
+        String neighbourhoodName = null;
+        Neighbourhood  neighbourhood;
+
+        do {
+            if (neighbourhoodName != null) {
+                error(String.format(
+                    "No neighbourhood exists with the name '%s'.",
+                    neighbourhoodName
+                ));
+            }
+
+            neighbourhoodName = getString(neighbourhoodNamePrompt);
+
+            neighbourhood = this.dbl.getNeighbourhood(neighbourhoodName);
+        } while (neighbourhood == null);
+
+        return neighbourhood;
+    }
+
+    /**
+     * Prompts the user for the name of a neighbourhood and the ID of a
+     * neighbourhood ward until they enter values corresponding to an existing
+     * neighbourhood ward. Returns a NeighbourhoodWard object.
+     */
+    public NeighbourhoodWard getNeighbourhoodWardAsForeignKey(
+        String neighbourhoodNamePrompt, String wardIDPrompt
+    ) throws SQLException {
+        Integer wardID = null;
+        NeighbourhoodWard ward;
+
+        do {
+            if (wardID != null) {
+                error(String.format(
+                    "No ward exists with ID '%d' for that neighbourhood.",
+                    wardID
+                ));
+            }
+
+            Neighbourhood neighbourhood = getNeighbourhoodAsForeignKey(
+                neighbourhoodNamePrompt
+            );
+            wardID = getPositiveInt(wardIDPrompt);
+
+            ward = this.dbl.getNeighbourhoodWard(neighbourhood, wardID);
+        } while (ward == null);
+
+        return ward;
+    }
+
+    /**
+     * Prompts the user for a zone ID until they enter a value that is either
+     * empty (in which case null is returned) or corresponds to an existing
+     * plow zone (in which case a PlowZone object is returned).
+     */
+    public PlowZone getPlowZoneAsOptForeignKey(
+        String zoneIDPrompt
+    ) throws SQLException {
+        String zoneID = null;
+        PlowZone plowZone;
+
+        do {
+            if (zoneID != null) {
+                error(String.format(
+                    "No plow zone exists with zone ID '%s'.",
+                    zoneID
+                ));
+            }
+
+            zoneID = getOptionalString(zoneIDPrompt);
+            if (zoneID == null) {
+                return null;
+            }
+
+            plowZone = this.dbl.getPlowZone(zoneID);
+        } while (plowZone == null);
+
+        return plowZone;
+    }
 }
+

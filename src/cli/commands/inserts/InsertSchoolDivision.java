@@ -1,6 +1,8 @@
 package cli.commands.inserts;
 import cli.commands.interfaces.WriteCommand;
+import cli.exceptions.PrimaryKeyException;
 import cli.helpers.ParsingHelper;
+import database_client.DBLoader;
 import database_client.DBWriter;
 import java.sql.SQLException;
 import static cli.helpers.ConsoleFeedbackHelper.success;
@@ -20,7 +22,9 @@ public class InsertSchoolDivision implements WriteCommand {
     }
 
     @Override
-    public void execute(ParsingHelper in, DBWriter db) throws SQLException {
+    public void execute(
+        ParsingHelper in, DBWriter dbw, DBLoader dbl
+    ) throws SQLException, PrimaryKeyException {
         String schoolDivisionName = in.getString(
             "Enter school division name: "
         );
@@ -28,7 +32,16 @@ public class InsertSchoolDivision implements WriteCommand {
             "Enter school division url: "
         );
 
-        db.insertSchoolDivision(schoolDivisionName, schoolDivisionUrl);
+        if (dbl.getSchoolDivision(schoolDivisionUrl) != null) {
+            throw new PrimaryKeyException(
+                "school division",
+                new String[]{
+                    schoolDivisionName
+                }
+            );
+        }
+
+        dbw.insertSchoolDivision(schoolDivisionName, schoolDivisionUrl);
 
         success("School division added.");
     }

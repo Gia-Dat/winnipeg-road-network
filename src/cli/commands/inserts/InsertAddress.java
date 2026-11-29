@@ -1,7 +1,12 @@
 package cli.commands.inserts;
 import cli.commands.interfaces.WriteCommand;
 import cli.helpers.ParsingHelper;
+import database_client.DBLoader;
 import database_client.DBWriter;
+import records.NeighbourhoodWard;
+import records.PlowZone;
+import records.Road;
+import records.SchoolDivisionWard;
 import java.sql.SQLException;
 import static cli.helpers.ConsoleFeedbackHelper.success;
 
@@ -23,32 +28,34 @@ public class InsertAddress implements WriteCommand {
     }
 
     @Override
-    public void execute(ParsingHelper in, DBWriter db) throws SQLException {
+    public void execute(ParsingHelper in, DBWriter dbw, DBLoader dbl) throws SQLException {
         int streetNum = in.getPositiveInt("Enter the street number: ");
         double latitude = in.getLatitude("Enter the latitude: ");
         double longitude = in.getLongitude("Enter the longitude: ");
-        String roadName = in.getString("Enter road name: ");
-        String roadQualifier = in.getString("Enter road qualifier: ");
-        String neighbourhoodName = in.getString(
-            "Enter neighbourhood name: "
+        Road road = in.getRoadAsForeignKey(
+            "Enter road name: ", "Enter road qualifier: "
         );
-        int neighbourhoodWardID = in.getPositiveInt(
-            "Enter neighbourhood ward ID: "
+        NeighbourhoodWard neighbourhoodWard = in.getNeighbourhoodWardAsForeignKey(
+            "Enter neighbourhood name: ", "Enter ward ID: "
         );
-        String schoolDivisionName = in.getString(
-            "Enter school division name: "
+        SchoolDivisionWard schoolDivisionWard = in.getSchoolDivisionWardAsForeignKey(
+            "Enter school division name: ", "Enter ward ID: "
         );
-        int schoolDivisionWardID = in.getPositiveInt(
-            "Enter school division ward ID: "
-        );
-        String plowZone = in.getOptionalString(
+        PlowZone plowZone = in.getPlowZoneAsOptForeignKey(
             "Enter plow zone ID (optional): "
         );
 
-        db.insertAddress(
-            streetNum, latitude, longitude, roadName, roadQualifier,
-            neighbourhoodName, neighbourhoodWardID, schoolDivisionName,
-            schoolDivisionWardID, plowZone
+        String zoneID = null;
+        if (plowZone != null) {
+            zoneID = plowZone.zoneID();
+        }
+
+        dbw.insertAddress(
+            streetNum, latitude, longitude, road.name(), road.qualifier(),
+            neighbourhoodWard.neighbourhood().name(),
+            neighbourhoodWard.wardID(),
+            schoolDivisionWard.schoolDivision().name(),
+            schoolDivisionWard.wardID(), zoneID
         );
 
         success("Address added.");

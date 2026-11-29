@@ -1,7 +1,10 @@
 package cli.commands.inserts;
 import cli.commands.interfaces.WriteCommand;
+import cli.exceptions.PrimaryKeyException;
 import cli.helpers.ParsingHelper;
+import database_client.DBLoader;
 import database_client.DBWriter;
+import records.SpeedLimit;
 import java.sql.SQLException;
 import static cli.helpers.ConsoleFeedbackHelper.success;
 
@@ -21,11 +24,12 @@ public class InsertSchoolZone implements WriteCommand {
     }
 
     @Override
-    public void execute(ParsingHelper in, DBWriter db) throws SQLException {
-        String roadName = in.getString("Enter road name: ");
-        String roadQualifier = in.getString("Enter road qualifier: ");
-        double segmentStartMeasure = in.getNonNegativeDouble(
-        "Enter the start measure of the corresponding speed limit: "
+    public void execute(
+        ParsingHelper in, DBWriter dbw, DBLoader dbl
+    ) throws SQLException, PrimaryKeyException {
+        SpeedLimit speedLimit = in.getSpeedLimitAsForeignKey(
+            "Enter road name: ", "Enter road qualifier: ",
+            "Enter speed limit start measure: "
         );
         String schoolName = in.getString("Enter school name: ");
         String effectiveDaysDesc = in.getString(
@@ -35,9 +39,21 @@ public class InsertSchoolZone implements WriteCommand {
             "Enter a description of the school zone's effective times: "
         );
 
-        db.insertSchoolZone(
-            roadName, roadQualifier, segmentStartMeasure, schoolName,
-            effectiveDaysDesc, effectiveTimesDesc
+        if (dbl.getSchoolZone(speedLimit) != null) {
+            throw new PrimaryKeyException(
+                "school zone",
+                new String[]{
+                    speedLimit.road().name(),
+                    speedLimit.road().qualifier(),
+                    Double.toString(speedLimit.startMeasure())
+                }
+            );
+        }
+
+        dbw.insertSchoolZone(
+            speedLimit.road().name(), speedLimit.road().qualifier(),
+            speedLimit.startMeasure(), schoolName, effectiveDaysDesc,
+            effectiveTimesDesc
         );
 
         success("School zone added.");

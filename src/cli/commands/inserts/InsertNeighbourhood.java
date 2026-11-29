@@ -1,6 +1,8 @@
 package cli.commands.inserts;
 import cli.commands.interfaces.WriteCommand;
+import cli.exceptions.PrimaryKeyException;
 import cli.helpers.ParsingHelper;
+import database_client.DBLoader;
 import database_client.DBWriter;
 import java.sql.SQLException;
 import static cli.helpers.ConsoleFeedbackHelper.success;
@@ -20,10 +22,19 @@ public class InsertNeighbourhood implements WriteCommand {
     }
 
     @Override
-    public void execute(ParsingHelper in, DBWriter db) throws SQLException {
+    public void execute(
+        ParsingHelper in, DBWriter dbw, DBLoader dbl
+    ) throws SQLException, PrimaryKeyException {
         String name = in.getString("Enter neighbourhood name: ");
 
-        db.insertNeighbourhood(name);
+        if (dbl.getNeighbourhood(name) != null) {
+            throw new PrimaryKeyException(
+                "neighbourhood",
+                new String[]{name}
+            );
+        }
+
+        dbw.insertNeighbourhood(name);
 
         success("Neighbourhood added.");
     }

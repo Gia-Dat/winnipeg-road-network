@@ -1,11 +1,14 @@
 package cli.commands.inserts;
-import cli.ParsingHelper;
-import cli.commands.Command;
-import database_client.DBClient;
+import cli.commands.interfaces.WriteCommand;
+import cli.exceptions.PrimaryKeyException;
+import cli.helpers.ParsingHelper;
+import database_client.DBLoader;
+import database_client.DBWriter;
+import records.Neighbourhood;
 import java.sql.SQLException;
-import java.util.Scanner;
+import static cli.helpers.ConsoleFeedbackHelper.success;
 
-public class InsertNeighbourhoodWard implements Command {
+public class InsertNeighbourhoodWard implements WriteCommand {
     private static final String KEYWORD = "insertNeighbourhoodWard";
     private static final String DESCRIPTION =
             "Adds a ward to the database for a given neighbourhood.";
@@ -21,33 +24,25 @@ public class InsertNeighbourhoodWard implements Command {
     }
 
     @Override
-    public void execute(Scanner in, DBClient db) throws SQLException {
-        String neighbourhoodName = ParsingHelper.getString(
-            in, "Enter neighbourhood name: "
+    public void execute(
+        ParsingHelper in, DBWriter dbw, DBLoader dbl
+    ) throws SQLException, PrimaryKeyException {
+        Neighbourhood neighbourhood = in.getNeighbourhoodAsForeignKey(
+            "Enter neighbourhood name: "
         );
-        int wardID = ParsingHelper.getPositiveInt(
-            in, "Enter ward ID: "
-        );
+        int wardID = in.getPositiveInt("Enter ward ID: ");
 
-        try {
-            db.insertNeighbourhoodWard(neighbourhoodName, wardID);
-
-            System.out.println("Neighbourhood ward successfully inserted.");
-        } catch (SQLException e) {
-            if (e.getErrorCode() == DBClient.PRIMARY_KEY_ERROR_CODE) {
-                System.out.println(
-                    "Could not create neighbourhood ward because one " +
-                    "already exists with the same identifier."
-                );
-            } else if (e.getErrorCode() == DBClient.FOREIGN_KEY_ERROR_CODE) {
-                System.out.printf(
-                    "Could not create neighbourhood ward because no " +
-                    "neighbourhood exists with the name '%s'.\n",
-                    neighbourhoodName
-                );
-            } else {
-                throw e;
-            }
+        if (dbl.getNeighbourhoodWard(neighbourhood, wardID) != null) {
+            throw new PrimaryKeyException(
+                "neighbourhood ward",
+                new String[]{
+                    neighbourhood.name(), Integer.toString(wardID)
+                }
+            );
         }
+
+        dbw.insertNeighbourhoodWard(neighbourhood.name(), wardID);
+
+        success("Neighbourhood ward added.");
     }
 }

@@ -1,11 +1,13 @@
 package cli.commands.inserts;
-import cli.ParsingHelper;
-import cli.commands.Command;
-import database_client.DBClient;
+import cli.commands.interfaces.WriteCommand;
+import cli.exceptions.PrimaryKeyException;
+import cli.helpers.ParsingHelper;
+import database_client.DBLoader;
+import database_client.DBWriter;
 import java.sql.SQLException;
-import java.util.Scanner;
+import static cli.helpers.ConsoleFeedbackHelper.success;
 
-public class InsertPlowZone implements Command {
+public class InsertPlowZone implements WriteCommand {
     private static final String KEYWORD = "insertPlowZone";
     private static final String DESCRIPTION = "Adds a plow zone to the database.";
 
@@ -20,23 +22,21 @@ public class InsertPlowZone implements Command {
     }
 
     @Override
-    public void execute(Scanner in, DBClient db) throws SQLException {
-        String zoneID = ParsingHelper.getString(in, "Enter zone ID: ");
-        String zoneName = ParsingHelper.getString(in, "Enter zone name: ");
+    public void execute(
+        ParsingHelper in, DBWriter dbw, DBLoader dbl
+    ) throws SQLException, PrimaryKeyException {
+        String zoneID = in.getString("Enter zone ID: ");
+        String zoneName = in.getString("Enter zone name: ");
 
-        try {
-            db.insertPlowZone(zoneID, zoneName);
-
-            System.out.println("Plow zone successfully inserted.");
-        } catch (SQLException e) {
-            if (e.getErrorCode() == DBClient.PRIMARY_KEY_ERROR_CODE) {
-                System.out.println(
-                        "Could not create plow zone because one already " +
-                        "exists with the same identifier."
-                );
-            } else {
-                throw e;
-            }
+        if (dbl.getPlowZone(zoneID) != null) {
+            throw new PrimaryKeyException(
+                "plow zone",
+                new String[]{zoneID}
+            );
         }
+
+        dbw.insertPlowZone(zoneID, zoneName);
+
+        success("Plow zone added.");
     }
 }

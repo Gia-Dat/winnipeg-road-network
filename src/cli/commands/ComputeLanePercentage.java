@@ -1,10 +1,10 @@
 package cli.commands;
-import cli.ParsingHelper;
-import database_client.DBClient;
+import cli.commands.interfaces.LoadCommand;
+import cli.helpers.ParsingHelper;
+import database_client.DBLoader;
 import java.sql.SQLException;
-import java.util.Scanner;
 
-public class ComputeLanePercentage implements Command {
+public class ComputeLanePercentage implements LoadCommand {
     private static final String KEYWORD = "lanePercent";
     private static final String DESCRIPTION =
         "Computes the percentage of a given road with a specific number of lanes";
@@ -20,20 +20,15 @@ public class ComputeLanePercentage implements Command {
     }
 
     @Override
-    public void execute(Scanner in, DBClient db) throws SQLException {
-        String roadName = ParsingHelper.getString(
-                in, "Enter road name: "
-        );
-        String roadQualifier = ParsingHelper.getString(
-                in, "Enter road qualifier: "
-        );
-        int numLanes = ParsingHelper.getPositiveInt(
-            in, "Enter number of lanes: "
-        );
+    public void execute(ParsingHelper in, DBLoader db) throws SQLException {
+        String roadName = in.getString("Enter road name: ");
+        String roadQualifier = in.getString("Enter road qualifier: ");
+        int numLanes = in.getPositiveInt("Enter number of lanes: ");
 
-        Double percentageResult = db.getLaneCountPercentage(
+        double percentage = db.getLaneCountPercentage(
                 roadName, roadQualifier, numLanes
         );
-        System.out.printf("%.2f%%", percentageResult);
+
+        System.out.printf("%.2f%%\n", percentage);
     }
 }

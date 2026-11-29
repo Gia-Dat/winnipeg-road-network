@@ -1,11 +1,14 @@
 package cli.commands.inserts;
-import cli.ParsingHelper;
-import cli.commands.Command;
-import database_client.DBClient;
+import cli.commands.interfaces.WriteCommand;
+import cli.exceptions.PrimaryKeyException;
+import cli.helpers.ParsingHelper;
+import database_client.DBLoader;
+import database_client.DBWriter;
+import records.SchoolDivision;
 import java.sql.SQLException;
-import java.util.Scanner;
+import static cli.helpers.ConsoleFeedbackHelper.success;
 
-public class InsertSchoolDivisionWard implements Command {
+public class InsertSchoolDivisionWard implements WriteCommand {
     private static final String KEYWORD = "insertSchoolDivisionWard";
     private static final String DESCRIPTION =
             "Adds a ward to the database for a given school division.";
@@ -21,33 +24,25 @@ public class InsertSchoolDivisionWard implements Command {
     }
 
     @Override
-    public void execute(Scanner in, DBClient db) throws SQLException {
-        String divisionName = ParsingHelper.getString(
-                in, "Enter school division name: "
+    public void execute(
+        ParsingHelper in, DBWriter dbw, DBLoader dbl
+    ) throws SQLException, PrimaryKeyException {
+        SchoolDivision schoolDivision = in.getSchoolDivisionAsForeignKey(
+            "Enter school division name: "
         );
-        int wardID = ParsingHelper.getPositiveInt(
-                in, "Enter ward ID: "
-        );
+        int wardID = in.getPositiveInt("Enter ward ID: ");
 
-        try {
-            db.insertSchoolDivisionWard(divisionName, wardID);
-
-            System.out.println("School division ward successfully inserted.");
-        } catch (SQLException e) {
-            if (e.getErrorCode() == DBClient.PRIMARY_KEY_ERROR_CODE) {
-                System.out.println(
-                    "Could not create school division ward because one " +
-                    "already exists with the same identifier."
-                );
-            } else if (e.getErrorCode() == DBClient.FOREIGN_KEY_ERROR_CODE) {
-                System.out.printf(
-                    "Could not create school division ward because no " +
-                    "school division exists with the name '%s'.\n",
-                    divisionName
-                );
-            } else {
-                throw e;
-            }
+        if (dbl.getSchoolDivisionWard(schoolDivision, wardID) != null) {
+            throw new PrimaryKeyException(
+                "school division ward",
+                new String[]{
+                    schoolDivision.name(), Integer.toString(wardID)
+                }
+            );
         }
+
+        dbw.insertSchoolDivisionWard(schoolDivision.name(), wardID);
+
+        success("School division ward added.");
     }
 }

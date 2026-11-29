@@ -1,11 +1,14 @@
 package cli.commands.inserts;
-import cli.ParsingHelper;
-import cli.commands.Command;
-import database_client.DBClient;
+import cli.commands.interfaces.WriteCommand;
+import cli.exceptions.PrimaryKeyException;
+import cli.helpers.ParsingHelper;
+import database_client.DBLoader;
+import database_client.DBWriter;
+import records.Road;
 import java.sql.SQLException;
-import java.util.Scanner;
+import static cli.helpers.ConsoleFeedbackHelper.success;
 
-public class InsertSegment implements Command {
+public class InsertSegment implements WriteCommand {
     private final String KEYWORD = "insertSegment";
     private final String DESCRIPTION =
             "Adds a segment to the database for a given road.";
@@ -21,58 +24,40 @@ public class InsertSegment implements Command {
     }
 
     @Override
-    public void execute(Scanner in, DBClient db) throws SQLException {
-        String roadName = ParsingHelper.getString(
-                in, "Enter road name: "
-        );
-        String roadQualifier = ParsingHelper.getString(
-                in, "Enter road qualifier: "
+    public void execute(
+        ParsingHelper in, DBWriter dbw, DBLoader dbl
+    ) throws SQLException, PrimaryKeyException {
+        Road road = in.getRoadAsForeignKey(
+            "Enter road name: ", "Enter road qualifier: "
         );
 
-        Double startMeasure, endMeasure;
-        do {
-            startMeasure = ParsingHelper.getNonNegativeDouble(
-                    in, "Enter segment start measure: "
+        double[] measures = in.getStartAndEndMeasures(
+            "Enter start measure: ", "Enter end measure: "
+        );
+        double startMeasure = measures[0];
+        double endMeasure = measures[1];
+
+        String streetClass = in.getString("Enter street class: ");
+        int numLanes = in.getPositiveInt("Enter number of lanes: ");
+        boolean oneWay = in.getBoolean(
+            "Enter whether or not this segment is a one-way: "
+        );
+
+        if (dbl.getSegment(road, startMeasure) != null) {
+            throw new PrimaryKeyException(
+                "segment",
+                new String[]{
+                    road.name(), road.qualifier(),
+                    Double.toString(startMeasure)
+                }
             );
-            endMeasure = ParsingHelper.getNonNegativeDouble(
-                    in, "Enter segment end measure: "
-            );
-
-            if (startMeasure > endMeasure) {
-                System.out.println("End measure should be greater than start measure.");
-            }
-        } while (startMeasure > endMeasure);
-
-        String streetClass = ParsingHelper.getString(
-                in, "Enter street class: "
-        );
-        int numLanes = ParsingHelper.getPositiveInt(
-                in, "Enter number of lanes: "
-        );
-        boolean oneWay = ParsingHelper.getBoolean(
-                in, "Enter whether or not this segment is a one-way: "
-        );
-
-        try {
-            db.insertSegment(roadName, roadQualifier, startMeasure, endMeasure,
-                    streetClass, numLanes, oneWay);
-
-            System.out.println("Segment successfully inserted.");
-        } catch (SQLException e) {
-            if (e.getErrorCode() == DBClient.FOREIGN_KEY_ERROR_CODE) {
-                System.out.printf(
-                    "Could not create segment because no road exists with " +
-                    "name '%s' and qualifier '%s'.\n",
-                    roadName, roadQualifier
-                );
-            } else if (e.getErrorCode() == DBClient.PRIMARY_KEY_ERROR_CODE) {
-                System.out.println(
-                    "Could not create segment because one already exists with the " +
-                    "same identifier."
-                );
-            } else {
-                throw e;
-            }
         }
+
+        dbw.insertSegment(
+            road.name(), road.qualifier(), startMeasure, endMeasure,
+            streetClass, numLanes, oneWay
+        );
+
+        success("Segment added.");
     }
 }

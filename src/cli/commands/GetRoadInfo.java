@@ -1,13 +1,13 @@
 package cli.commands;
-import cli.ParsingHelper;
+import cli.commands.interfaces.LoadCommand;
+import cli.helpers.ParsingHelper;
 import cli.printers.RoadInfoPrinter;
-import database_client.DBClient;
+import database_client.DBLoader;
 import records.RoadInfo;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.Scanner;
 
-public class GetRoadInfo implements Command {
+public class GetRoadInfo implements LoadCommand {
     private static final String KEYWORD = "roadInfo";
     private static final String DESCRIPTION =
         "Get detailed information by segment for a road";
@@ -25,10 +25,8 @@ public class GetRoadInfo implements Command {
     }
 
     @Override
-    public void execute(Scanner in, DBClient db) throws SQLException {
-        String roadName = ParsingHelper.getString(
-                in, "Enter road name: "
-        );
+    public void execute(ParsingHelper in, DBLoader db) throws SQLException {
+        String roadName = in.getString("Enter road name: ");
 
         ArrayList<RoadInfo> results = db.getRoadInfo(roadName);
 

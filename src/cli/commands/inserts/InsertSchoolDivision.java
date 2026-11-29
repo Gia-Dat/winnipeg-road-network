@@ -1,11 +1,13 @@
 package cli.commands.inserts;
-import cli.ParsingHelper;
-import cli.commands.Command;
-import database_client.DBClient;
+import cli.commands.interfaces.WriteCommand;
+import cli.exceptions.PrimaryKeyException;
+import cli.helpers.ParsingHelper;
+import database_client.DBLoader;
+import database_client.DBWriter;
 import java.sql.SQLException;
-import java.util.Scanner;
+import static cli.helpers.ConsoleFeedbackHelper.success;
 
-public class InsertSchoolDivision implements Command {
+public class InsertSchoolDivision implements WriteCommand {
     private static final String KEYWORD = "insertSchoolDivision";
     private static final String DESCRIPTION = "Adds a school division to the database.";
 
@@ -20,27 +22,27 @@ public class InsertSchoolDivision implements Command {
     }
 
     @Override
-    public void execute(Scanner in, DBClient db) throws SQLException {
-        String schoolDivisionName = ParsingHelper.getString(
-                in, "Enter school division name: "
+    public void execute(
+        ParsingHelper in, DBWriter dbw, DBLoader dbl
+    ) throws SQLException, PrimaryKeyException {
+        String schoolDivisionName = in.getString(
+            "Enter school division name: "
         );
-        String schoolDivisionUrl = ParsingHelper.getString(
-                in, "Enter school division url: "
+        String schoolDivisionUrl = in.getString(
+            "Enter school division url: "
         );
 
-        try {
-            db.insertSchoolDivision(schoolDivisionName, schoolDivisionUrl);
-
-            System.out.println("School division successfully inserted.");
-        } catch (SQLException e) {
-            if (e.getErrorCode() == DBClient.PRIMARY_KEY_ERROR_CODE) {
-                System.out.println(
-                    "Could not create school division because one already " +
-                    "exists with the same identifier."
-                );
-            } else {
-                throw e;
-            }
+        if (dbl.getSchoolDivision(schoolDivisionUrl) != null) {
+            throw new PrimaryKeyException(
+                "school division",
+                new String[]{
+                    schoolDivisionName
+                }
+            );
         }
+
+        dbw.insertSchoolDivision(schoolDivisionName, schoolDivisionUrl);
+
+        success("School division added.");
     }
 }

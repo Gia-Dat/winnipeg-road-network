@@ -1,11 +1,13 @@
 package cli.commands.inserts;
-import cli.ParsingHelper;
-import cli.commands.Command;
-import database_client.DBClient;
+import cli.commands.interfaces.WriteCommand;
+import cli.exceptions.PrimaryKeyException;
+import cli.helpers.ParsingHelper;
+import database_client.DBLoader;
+import database_client.DBWriter;
 import java.sql.SQLException;
-import java.util.Scanner;
+import static cli.helpers.ConsoleFeedbackHelper.success;
 
-public class InsertRoad implements Command {
+public class InsertRoad implements WriteCommand {
     private static final String KEYWORD = "insertRoad";
     private static final String DESCRIPTION = "Adds a road to the database.";
 
@@ -20,40 +22,29 @@ public class InsertRoad implements Command {
     }
 
     @Override
-    public void execute(Scanner in, DBClient db) throws SQLException {
-        String name = ParsingHelper.getString(
-                in, "Enter road name: "
+    public void execute(
+        ParsingHelper in, DBWriter db, DBLoader dbl
+    ) throws SQLException, PrimaryKeyException {
+        String name = in.getString("Enter road name: ");
+        String qualifier = in.getString("Enter road qualifier: ");
+
+        double[] measures = in.getStartAndEndMeasures(
+            "Enter start measure: ", "Enter end measure: "
         );
-        String qualifier = ParsingHelper.getString(
-                in, "Enter road qualifier: "
-        );
+        double startMeasure = measures[0];
+        double endMeasure = measures[1];
 
-        Double startMeasure, endMeasure;
-        do {
-            startMeasure = ParsingHelper.getNonNegativeDouble(
-                    in, "Enter segment start measure: "
+        if (dbl.getRoad(name, qualifier) != null) {
+            throw new PrimaryKeyException(
+                "road",
+                new String[]{
+                    name, qualifier
+                }
             );
-            endMeasure = ParsingHelper.getNonNegativeDouble(
-                    in, "Enter segment end measure: "
-            );
-
-            if (startMeasure > endMeasure) {
-                System.out.println("End measure should be greater than start measure.");
-            }
-        } while (startMeasure > endMeasure);
-
-        try {
-            db.insertRoad(name, qualifier, startMeasure, endMeasure);
-            System.out.println("Road successfully added.");
-        } catch (SQLException e) {
-            if (e.getErrorCode() == DBClient.PRIMARY_KEY_ERROR_CODE) {
-                System.out.println(
-                    "Could not create road because one already exists with the " +
-                    "same identifier."
-                );
-            } else {
-                throw e;
-            }
         }
+
+        db.insertRoad(name, qualifier, startMeasure, endMeasure);
+
+        success("Road added.");
     }
 }

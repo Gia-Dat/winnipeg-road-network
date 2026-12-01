@@ -518,8 +518,6 @@ public class DBLoader {
         }
     }
 
-
-
     public ArrayList<MultiPZNeighbourhoodInfo> getMultiPZNeighbourhoods()
             throws SQLException {
 

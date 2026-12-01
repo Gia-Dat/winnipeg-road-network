@@ -20,10 +20,15 @@ public class RoadInfoPrinter {
     }
 
     public void printRow(RoadInfo roadInfo) {
+        String maxKmPerHour = "N/A";
+        if (roadInfo.maxKmPerHour() != null) {
+            maxKmPerHour = Integer.toString(roadInfo.maxKmPerHour());
+        }
+
         this.tablePrinter.printRow(
                 new String[]{
                     String.format("%s %s", roadInfo.roadName(), roadInfo.roadQualifier()),
-                    Integer.toString(roadInfo.maxKmPerHour()),
+                    maxKmPerHour,
                     Integer.toString(roadInfo.numLanes()),
                     roadInfo.streetClass(),
                     Boolean.toString(roadInfo.oneWay()),

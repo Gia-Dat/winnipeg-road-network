@@ -363,13 +363,13 @@ public class DBLoader {
         final String query = """
             SELECT DISTINCT TOP 50 name
             FROM road
-            WHERE name LIKE '%?%'
+            WHERE name LIKE ?
         """;
 
         ArrayList<String> similarNames = new ArrayList<>();
 
         try (PreparedStatement statement = this.db.prepareStatement(query)) {
-            statement.setString(1, partialRoadName);
+            statement.setString(1, "%" + partialRoadName + "%");
 
             ResultSet results = statement.executeQuery();
             while (results.next()) {
@@ -543,8 +543,6 @@ public class DBLoader {
         }
     }
 
-
-
     public ArrayList<MultiPZNeighbourhoodInfo> getMultiPZNeighbourhoods()
             throws SQLException {
 
@@ -574,5 +572,82 @@ public class DBLoader {
 
             return neighbourhoods;
         }
+    }
+
+    /**
+     * Returns each school division along with the total number of addresses
+     * within it and the number and percentage of those addresses in school
+     * zones.
+     */
+    public ArrayList<AddressesBySchoolDivision> getAddressesBySchoolDivision()
+        throws SQLException {
+        final String query = """
+            WITH szStreets AS (
+                	SELECT DISTINCT roadName, roadQualifier FROM SchoolZone
+                )
+                SELECT a.schoolDivision,
+                	COUNT(*) AS totalAddresses,
+                	SUM(CASE WHEN s.roadName IS NOT NULL THEN 1 ELSE 0 END) AS onSchoolZoneStreet,
+                	ROUND(100.0 * SUM(CASE WHEN s.roadName IS NOT NULL THEN 1 ELSE 0 END)/COUNT(*), 2) AS pct
+                FROM Address a
+                LEFT JOIN szStreets s
+                ON a.roadName = s.roadName AND a.roadQualifier = s.roadQualifier
+                GROUP BY a.schoolDivision
+                ORDER BY pct DESC;
+        """;
+
+        ArrayList<AddressesBySchoolDivision> addressesBySchoolDivision =
+            new ArrayList<>();
+
+        try (Statement statement = this.db.createStatement()) {
+            statement.execute(query);
+
+            ResultSet results = statement.getResultSet();
+
+            while (results.next()) {
+                addressesBySchoolDivision.add(new AddressesBySchoolDivision(
+                    results.getString("schoolDivision"),
+                    results.getInt("totalAddresses"),
+                    results.getInt("onSchoolZoneStreet"),
+                    results.getDouble("pct")
+                ));
+            }
+        }
+
+        return addressesBySchoolDivision;
+    }
+
+    /**
+     * Returns the names of all neighbourhoods that are only partially covered
+     * by some plow zone.
+     */
+    public ArrayList<String> getNeighbourhoodsWithPartialPlowzoneCoverage()
+        throws SQLException {
+        final String query = """
+            SELECT neighbourhood\s
+                FROM address\s
+                WHERE plowZone IS NOT NULL
+            
+                INTERSECT
+            
+                SELECT neighbourhood\s
+                FROM address\s
+                WHERE plowZone IS NULL
+                ORDER BY neighbourhood; 
+        """;
+
+        ArrayList<String> neighbourhoods = new ArrayList<>();
+
+        try (Statement statement = this.db.createStatement()) {
+            statement.execute(query);
+
+            ResultSet results = statement.getResultSet();
+
+            while (results.next()) {
+                neighbourhoods.add(results.getString("neighbourhood"));
+            }
+        }
+
+        return neighbourhoods;
     }
 }

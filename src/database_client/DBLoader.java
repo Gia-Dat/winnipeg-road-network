@@ -414,4 +414,107 @@ public class DBLoader {
             return roadInfos;
         }
     }
+
+    /** Returns the first 15 neighbourhoods split across school divisions. */
+    public ArrayList<SplitNeighbourhoodInfo> getSplitNeighbourhoods() throws SQLException {
+        final String query = """
+            WITH counts AS (
+                SELECT neighbourhood, schoolDivision, COUNT(*) AS n
+                FROM address
+                GROUP BY neighbourhood, schoolDivision
+            ),
+            ranked AS (
+                SELECT *,
+                    SUM(n) OVER (PARTITION BY neighbourhood) AS total,
+                    COUNT(*) OVER (PARTITION BY neighbourhood) AS divisions,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY neighbourhood ORDER BY n DESC, schoolDivision
+                    ) AS rk
+                FROM counts
+            )
+            SELECT TOP 15 neighbourhood, divisions,
+                schoolDivision AS dominantDivision,
+                ROUND(100.0 * n / total, 1) AS pctInDominant
+            FROM ranked
+            WHERE rk = 1 AND divisions > 1
+            ORDER BY divisions DESC, pctInDominant ASC, neighbourhood;
+        """;
+
+        try (PreparedStatement statement = this.db.prepareStatement(query);
+             ResultSet results = statement.executeQuery()) {
+            ArrayList<SplitNeighbourhoodInfo> neighbourhoods = new ArrayList<>();
+            while (results.next()) {
+                neighbourhoods.add(new SplitNeighbourhoodInfo(
+                    results.getString("neighbourhood"),
+                    results.getInt("divisions"),
+                    results.getString("dominantDivision"),
+                    results.getDouble("pctInDominant")
+                ));
+            }
+            return neighbourhoods;
+        }
+    }
+
+    /** Returns the first 20 wards above their own division's average. */
+    public ArrayList<WardAddressInfo> getAboveAverageWards() throws SQLException {
+        final String query = """
+            WITH wardCounts AS (
+                SELECT sdw.schoolDivisionName, sdw.wardID, sd.websiteUrl,
+                    COUNT(a.addressID) AS addresses
+                FROM schoolDivisionWard sdw
+                JOIN schoolDivision sd ON sd.name = sdw.schoolDivisionName
+                LEFT JOIN address a ON a.schoolDivisionWard = sdw.wardID
+                    AND a.schoolDivision = sdw.schoolDivisionName
+                GROUP BY sdw.schoolDivisionName, sdw.wardID, sd.websiteUrl
+            ),
+            wardAverage AS (
+                SELECT *, AVG(addresses * 1.0) OVER (
+                    PARTITION BY schoolDivisionName
+                ) AS avgAddresses
+                FROM wardCounts
+            )
+            SELECT TOP 20 schoolDivisionName, wardID, websiteUrl, addresses
+            FROM wardAverage
+            WHERE addresses > avgAddresses
+            ORDER BY addresses DESC, schoolDivisionName, wardID;
+        """;
+
+        try (PreparedStatement statement = this.db.prepareStatement(query);
+             ResultSet results = statement.executeQuery()) {
+            ArrayList<WardAddressInfo> wards = new ArrayList<>();
+            while (results.next()) {
+                wards.add(new WardAddressInfo(
+                    results.getString("schoolDivisionName"),
+                    results.getInt("wardID"),
+                    results.getString("websiteUrl"),
+                    results.getInt("addresses")
+                ));
+            }
+            return wards;
+        }
+    }
+
+    /** Returns neighbourhoods containing addresses in both chosen divisions. */
+    public ArrayList<String> getSharedNeighbourhoods(
+        String divisionA, String divisionB
+    ) throws SQLException {
+        final String query = """
+            SELECT neighbourhood FROM address WHERE schoolDivision = ?
+            INTERSECT
+            SELECT neighbourhood FROM address WHERE schoolDivision = ?
+            ORDER BY neighbourhood;
+        """;
+
+        try (PreparedStatement statement = this.db.prepareStatement(query)) {
+            statement.setString(1, divisionA);
+            statement.setString(2, divisionB);
+            try (ResultSet results = statement.executeQuery()) {
+                ArrayList<String> neighbourhoods = new ArrayList<>();
+                while (results.next()) {
+                    neighbourhoods.add(results.getString("neighbourhood"));
+                }
+                return neighbourhoods;
+            }
+        }
+    }
 }

@@ -1,4 +1,5 @@
 package cli;
+
 import cli.commands.*;
 import cli.commands.inserts.*;
 import cli.commands.interfaces.Command;
@@ -22,32 +23,33 @@ public class CommandExecutor {
     private static final String HELP_CMD_KEYWORD = "help";
 
     private static final LoadCommand[] LOAD_COMMANDS = {
-        new GetRoadsByPartialMatch(),
-        new GetRoadInfo(),
-        new ComputeLanePercentage(),
-        new GetAboveAverageWards(),
-        new GetMultiPlowZonedNeighbourhoods(),
-        new GetSplitNeighbourhoods(),
-        new GetSharedNeighbourhoods(),
-        new GetAddressesBySchoolDivision(),
-        new GetNeighbourhoodsWithPartialPlowZoneCoverage()
+            new GetRoadsByPartialMatch(),
+            new GetRoadInfo(),
+            new ComputeLanePercentage(),
+            new GetAboveAverageWards(),
+            new GetMultiPlowZonedNeighbourhoods(),
+            new GetSplitNeighbourhoods(),
+            new GetSharedNeighbourhoods(),
+            new GetAddressesBySchoolDivision(),
+            new GetNeighbourhoodsWithPartialPlowZoneCoverage(),
+            new GetUncoveredNeighbourhoods()
     };
 
     private static final WriteCommand[] INSERT_COMMANDS = {
-        new InsertRoad(),
-        new InsertSegment(),
-        new InsertSpeedLimit(),
-        new InsertSchoolZone(),
-        new InsertPlowZone(),
-        new InsertSchoolDivision(),
-        new InsertSchoolDivisionWard(),
-        new InsertNeighbourhood(),
-        new InsertNeighbourhoodWard(),
-        new InsertAddress()
+            new InsertRoad(),
+            new InsertSegment(),
+            new InsertSpeedLimit(),
+            new InsertSchoolZone(),
+            new InsertPlowZone(),
+            new InsertSchoolDivision(),
+            new InsertSchoolDivisionWard(),
+            new InsertNeighbourhood(),
+            new InsertNeighbourhoodWard(),
+            new InsertAddress()
     };
 
     private static final EraseCommand[] ERASE_COMMANDS = {
-        new DeleteAll()
+            new DeleteAll()
     };
 
     /**
@@ -57,9 +59,8 @@ public class CommandExecutor {
     public static void run(Scanner in, DBWriter dbw, DBLoader dbl, DBEraser dbe) {
         title("CITY OF WINNIPEG ROAD NETWORK");
         System.out.printf(
-            "Welcome! Type '%s' for a list commands, or '%s' to quit.\n",
-            HELP_CMD_KEYWORD, QUIT_CMD_KEYWORD
-        );
+                "Welcome! Type '%s' for a list commands, or '%s' to quit.\n",
+                HELP_CMD_KEYWORD, QUIT_CMD_KEYWORD);
 
         String rawInput;
         ParsingHelper parser = new ParsingHelper(in, dbl);
@@ -93,10 +94,9 @@ public class CommandExecutor {
                     ((EraseCommand) toExecute).execute(parser, dbe);
                 } else {
                     error(String.format(
-                        "Invalid command: '%s'. Enter '%s' for a " +
-                        "list of valid commands.",
-                        rawInput, HELP_CMD_KEYWORD
-                    ));
+                            "Invalid command: '%s'. Enter '%s' for a " +
+                                    "list of valid commands.",
+                            rawInput, HELP_CMD_KEYWORD));
                 }
             } catch (Exception e) {
                 ExceptionHandler.printErrorMsg(e);
@@ -141,9 +141,8 @@ public class CommandExecutor {
 
     private static void printCommand(Command cmd) {
         System.out.printf(
-            "%s - %s\n",
-            cmd.getKeyword(),
-            cmd.getDescription()
-        );
+                "%s - %s\n",
+                cmd.getKeyword(),
+                cmd.getDescription());
     }
 }

@@ -91,9 +91,7 @@ public class DBClient {
         statement.execute(query);
     }
 
-    public ArrayList<RoadInfo> getRoadInfo(
-        String roadName
-    ) throws SQLException {
+    public ArrayList<RoadInfo> getRoadInfo(String roadName) throws SQLException {
         final String query = """
             SELECT DISTINCT TOP 30
                 segment.roadName,

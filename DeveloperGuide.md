@@ -35,6 +35,7 @@ Application execution begins in `Main.java`.
 3. Read credentials from `auth.cfg`.
 4. Create a `DBClient` using the active connection.
 5. Start the command-line interface through `CommandExecutor`.
+6. Reads input from user through comman-line interface and identifies a query.
 
 ```text
 Main

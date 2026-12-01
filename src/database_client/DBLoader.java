@@ -582,4 +582,34 @@ public class DBLoader {
             }
         }
     }
+
+    public ArrayList<String> getAddressPlowZones(int streetNumber, String roadName) throws SQLException {
+
+        // simple query prints out plow zones assigned to a single address (service calls)
+        final String query = """
+            SELECT DISTINCT plowZone
+            FROM address
+            WHERE streetNumber = ?
+            AND roadName = ?
+            AND plowZone IS NOT NULL
+            ORDER BY plowZone;
+        """;
+
+        try (PreparedStatement statement = this.db.prepareStatement(query)) {
+
+            statement.setInt(1, streetNumber);
+            statement.setString(2, roadName);
+
+            try (ResultSet results = statement.executeQuery()) {
+
+                ArrayList<String> zones = new ArrayList<>();
+
+                while (results.next()) {
+                    zones.add(results.getString("plowZone"));
+                }
+
+                return zones;
+            }
+        }
+    }
 }

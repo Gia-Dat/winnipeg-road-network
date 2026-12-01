@@ -1,7 +1,6 @@
 package cli.commands;
 
 import java.sql.SQLException;
-import java.util.ArrayList;
 
 import cli.commands.interfaces.LoadCommand;
 import cli.helpers.ParsingHelper;

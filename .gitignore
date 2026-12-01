@@ -3,3 +3,4 @@
 *.db
 .idea/
 auth.cfg
+*.class

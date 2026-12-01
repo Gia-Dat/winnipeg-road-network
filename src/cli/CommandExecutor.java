@@ -9,6 +9,8 @@ import cli.helpers.ParsingHelper;
 import database_client.DBEraser;
 import database_client.DBLoader;
 import database_client.DBWriter;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Scanner;
 import static cli.helpers.ConsoleFeedbackHelper.*;
 
@@ -19,7 +21,8 @@ public class CommandExecutor {
     private static final String QUIT_CMD_KEYWORD = "quit";
     private static final String HELP_CMD_KEYWORD = "help";
 
-    private static final Command[] COMMANDS = new Command[]{
+    private static final LoadCommand[] LOAD_COMMANDS = {
+        new GetRoadsByPartialMatch(),
         new GetRoadInfo(),
         new ComputeLanePercentage(),
         new GetAboveAverageWards(),
@@ -30,7 +33,11 @@ public class CommandExecutor {
 
         new GetSplitNeighbourhoods(),
         new GetSharedNeighbourhoods(),
+        new GetAddressesBySchoolDivision(),
+        new GetNeighbourhoodsWithPartialPlowZoneCoverage()
+    };
 
+    private static final WriteCommand[] INSERT_COMMANDS = {
         new InsertRoad(),
         new InsertSegment(),
         new InsertSpeedLimit(),
@@ -40,7 +47,10 @@ public class CommandExecutor {
         new InsertSchoolDivisionWard(),
         new InsertNeighbourhood(),
         new InsertNeighbourhoodWard(),
-        new InsertAddress(),
+        new InsertAddress()
+    };
+
+    private static final EraseCommand[] ERASE_COMMANDS = {
         new DeleteAll()
     };
 
@@ -72,7 +82,7 @@ public class CommandExecutor {
 
             // Find the command using its keyword
             Command toExecute = null;
-            for (Command cmd : COMMANDS) {
+            for (Command cmd : getAllCommands()) {
                 if (rawInput.equals(cmd.getKeyword().toLowerCase())) {
                     toExecute = cmd;
                 }
@@ -98,31 +108,46 @@ public class CommandExecutor {
         }
     }
 
+    /**
+     * Returns all insert, load, and erase commands in a single list.
+     */
+    private static Command[] getAllCommands() {
+        ArrayList<Command> commands = new ArrayList<>();
+
+        commands.addAll(Arrays.asList(INSERT_COMMANDS));
+        commands.addAll(Arrays.asList(LOAD_COMMANDS));
+        commands.addAll(Arrays.asList(ERASE_COMMANDS));
+
+        return commands.toArray(new Command[0]);
+    }
+
+    /**
+     * Prints all commands, grouped by load/insert/delete.
+     */
     private static void printCommands() {
-        title("COMMANDS");
-
-        boolean insertHeaderPrinted = false;
-
-        for (Command cmd : COMMANDS) {
-            if (cmd.getKeyword().toLowerCase().startsWith("insert")) {
-
-                if (!insertHeaderPrinted) {
-                    System.out.println("\n===== INSERT COMMANDS =====");
-                    insertHeaderPrinted = true;
-                }
-
-                System.out.printf(
-                    "%s - %s\n",
-                    cmd.getKeyword(),
-                    cmd.getDescription()
-                );
-            } else {
-                System.out.printf(
-                    "%s - %s\n",
-                    cmd.getKeyword(),
-                    cmd.getDescription()
-                );
-            }
+        title("LOAD COMMANDS");
+        for (LoadCommand cmd : LOAD_COMMANDS) {
+            printCommand(cmd);
         }
+        System.out.println();
+
+        title("INSERT COMMANDS");
+        for (WriteCommand cmd : INSERT_COMMANDS) {
+            printCommand(cmd);
+        }
+        System.out.println();
+
+        title("DELETE COMMANDS");
+        for (EraseCommand cmd : ERASE_COMMANDS) {
+            printCommand(cmd);
+        }
+    }
+
+    private static void printCommand(Command cmd) {
+        System.out.printf(
+            "%s - %s\n",
+            cmd.getKeyword(),
+            cmd.getDescription()
+        );
     }
 }

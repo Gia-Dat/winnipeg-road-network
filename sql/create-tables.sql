@@ -4,29 +4,17 @@ DROP TABLE IF EXISTS address;
 
 DROP TABLE IF EXISTS schoolZone;
 
-DROP TABLE IF EXISTS speedLimitPoint;
-
 DROP TABLE IF EXISTS speedLimit;
-
-DROP TABLE IF EXISTS segmentPoint;
 
 DROP TABLE IF EXISTS segment;
 
-DROP TABLE IF EXISTS roadPoint;
-
 DROP TABLE IF EXISTS road;
 
-DROP TABLE IF EXISTS plowZonePoint;
-
 DROP TABLE IF EXISTS plowZone;
-
-DROP TABLE IF EXISTS schoolDivisionPoint;
 
 DROP TABLE IF EXISTS schoolDivisionWard;
 
 DROP TABLE IF EXISTS schoolDivision;
-
-DROP TABLE IF EXISTS neighbourhoodPoint;
 
 DROP TABLE IF EXISTS neighbourhoodWard;
 
@@ -41,19 +29,6 @@ CREATE TABLE road (
     CHECK (endMeasure >= 0),
     CHECK (startMeasure <= endMeasure),
     PRIMARY KEY (name, qualifier)
-);
-
-CREATE TABLE roadPoint (
-    roadName      VARCHAR (255) NOT NULL,
-    roadQualifier VARCHAR (255) NOT NULL,
-    pointIndex    INT           NOT NULL,
-    latitude      REAL          NOT NULL,
-    longitude     REAL          NOT NULL,
-    CHECK (pointIndex >= 0),
-    CHECK (latitude BETWEEN -90 AND 90),
-    CHECK (longitude BETWEEN -180 AND 180),
-    PRIMARY KEY (roadName, roadQualifier, pointIndex),
-    FOREIGN KEY (roadName, roadQualifier) REFERENCES road (name, qualifier) ON DELETE CASCADE
 );
 
 CREATE TABLE segment (
@@ -72,20 +47,6 @@ CREATE TABLE segment (
     FOREIGN KEY (roadName, roadQualifier) REFERENCES road (name, qualifier) ON DELETE CASCADE
 );
 
-CREATE TABLE segmentPoint (
-    roadName            VARCHAR (255)   NOT NULL,
-    roadQualifier       VARCHAR (255)   NOT NULL,
-    segmentStartMeasure DECIMAL (18, 6) NOT NULL,
-    pointIndex          INT             NOT NULL,
-    latitude            REAL            NOT NULL,
-    longitude           REAL            NOT NULL,
-    CHECK (pointIndex >= 0),
-    CHECK (latitude BETWEEN -90 AND 90),
-    CHECK (longitude BETWEEN -180 AND 180),
-    PRIMARY KEY (roadName, roadQualifier, segmentStartMeasure, pointIndex),
-    FOREIGN KEY (roadName, roadQualifier, segmentStartMeasure) REFERENCES segment (roadName, roadQualifier, startMeasure) ON DELETE CASCADE
-);
-
 CREATE TABLE speedLimit (
     roadName      VARCHAR (255)   NOT NULL,
     roadQualifier VARCHAR (255)   NOT NULL,
@@ -98,20 +59,6 @@ CREATE TABLE speedLimit (
     CHECK (maxKmPerHour >= 1),
     PRIMARY KEY (roadName, roadQualifier, startMeasure),
     FOREIGN KEY (roadName, roadQualifier) REFERENCES road (name, qualifier) ON DELETE CASCADE
-);
-
-CREATE TABLE speedLimitPoint (
-    roadName               VARCHAR (255)   NOT NULL,
-    roadQualifier          VARCHAR (255)   NOT NULL,
-    speedLimitStartMeasure DECIMAL (18, 6) NOT NULL,
-    pointIndex             INT             NOT NULL,
-    latitude               REAL            NOT NULL,
-    longitude              REAL            NOT NULL,
-    CHECK (pointIndex >= 0),
-    CHECK (latitude BETWEEN -90 AND 90),
-    CHECK (longitude BETWEEN -180 AND 180),
-    PRIMARY KEY (roadName, roadQualifier, speedLimitStartMeasure, pointIndex),
-    FOREIGN KEY (roadName, roadQualifier, speedLimitStartMeasure) REFERENCES speedLimit (roadName, roadQualifier, startMeasure) ON DELETE CASCADE
 );
 
 CREATE TABLE schoolZone (
@@ -131,18 +78,6 @@ CREATE TABLE plowZone (
     PRIMARY KEY (zoneID)
 );
 
-CREATE TABLE plowZonePoint (
-    zoneID     VARCHAR (255) NOT NULL,
-    pointIndex INT           NOT NULL,
-    latitude   REAL          NOT NULL,
-    longitude  REAL          NOT NULL,
-    CHECK (pointIndex >= 0),
-    CHECK (latitude BETWEEN -90 AND 90),
-    CHECK (longitude BETWEEN -180 AND 180),
-    PRIMARY KEY (zoneID, pointIndex),
-    FOREIGN KEY (zoneID) REFERENCES plowZone (zoneID) ON DELETE CASCADE
-);
-
 CREATE TABLE schoolDivision (
     name       VARCHAR (255) NOT NULL,
     websiteUrl VARCHAR (255) NOT NULL,
@@ -156,18 +91,6 @@ CREATE TABLE schoolDivisionWard (
     FOREIGN KEY (schoolDivisionName) REFERENCES schoolDivision (name) ON DELETE CASCADE
 );
 
-CREATE TABLE schoolDivisionPoint (
-    schoolDivisionName VARCHAR (255) NOT NULL,
-    pointIndex         INT           NOT NULL,
-    latitude           REAL          NOT NULL,
-    longitude          REAL          NOT NULL,
-    CHECK (pointIndex >= 0),
-    CHECK (latitude BETWEEN -90 AND 90),
-    CHECK (longitude BETWEEN -180 AND 180),
-    PRIMARY KEY (schoolDivisionName, pointIndex),
-    FOREIGN KEY (schoolDivisionName) REFERENCES schoolDivision (name) ON DELETE CASCADE
-);
-
 CREATE TABLE neighbourhood (
     name VARCHAR (255) NOT NULL,
     PRIMARY KEY (name)
@@ -177,18 +100,6 @@ CREATE TABLE neighbourhoodWard (
     neighbourhoodName VARCHAR (255) NOT NULL,
     wardID            INT           NOT NULL,
     PRIMARY KEY (neighbourhoodName, wardID),
-    FOREIGN KEY (neighbourhoodName) REFERENCES neighbourhood (name) ON DELETE CASCADE
-);
-
-CREATE TABLE neighbourhoodPoint (
-    neighbourhoodName VARCHAR (255) NOT NULL,
-    pointIndex        INT           NOT NULL,
-    latitude          REAL          NOT NULL,
-    longitude         REAL          NOT NULL,
-    CHECK (pointIndex >= 0),
-    CHECK (latitude BETWEEN -90 AND 90),
-    CHECK (longitude BETWEEN -180 AND 180),
-    PRIMARY KEY (neighbourhoodName, pointIndex),
     FOREIGN KEY (neighbourhoodName) REFERENCES neighbourhood (name) ON DELETE CASCADE
 );
 

@@ -10,19 +10,25 @@ public class RoadInfoPrinter {
     public RoadInfoPrinter() {
         this.tablePrinter = new TablePrinter(
                 new String[]{
-                    "Road Name", "Road Qualifier", "Speed Limit", "Lanes",
-                    "Street Class", "One Way", "Start Measure", "End Measure"
-                }
+                    "Road", "Speed Limit (km/h)", "Lanes", "Street Class",
+                    "One Way", "Start Measure", "End Measure",
+                },
+                new int[]{30, 20, 10, 15, 10, 15, 15}
         );
 
         this.tablePrinter.printHeader();
     }
 
     public void printRow(RoadInfo roadInfo) {
+        String maxKmPerHour = "N/A";
+        if (roadInfo.maxKmPerHour() != null) {
+            maxKmPerHour = Integer.toString(roadInfo.maxKmPerHour());
+        }
+
         this.tablePrinter.printRow(
                 new String[]{
-                    roadInfo.roadName(), roadInfo.roadQualifier(),
-                    Integer.toString(roadInfo.maxKmPerHour()),
+                    String.format("%s %s", roadInfo.roadName(), roadInfo.roadQualifier()),
+                    maxKmPerHour,
                     Integer.toString(roadInfo.numLanes()),
                     roadInfo.streetClass(),
                     Boolean.toString(roadInfo.oneWay()),

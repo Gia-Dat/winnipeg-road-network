@@ -27,7 +27,8 @@ public class CommandExecutor {
         new GetAboveAverageWards(),
         new GetMultiPlowZonedNeighbourhoods(),
         new GetSplitNeighbourhoods(),
-        new GetSharedNeighbourhoods()
+        new GetSharedNeighbourhoods(),
+        new GetAddressesBySchoolDivision()
     };
 
     private static final WriteCommand[] INSERT_COMMANDS = {

@@ -517,4 +517,37 @@ public class DBLoader {
             }
         }
     }
+
+
+
+    public ArrayList<MultiPZNeighbourhoodInfo> getMultiPZNeighbourhoods()
+            throws SQLException {
+
+        final String query = """
+            SELECT
+                neighbourhood,
+                COUNT(DISTINCT plowZone) AS zoneCount
+            FROM address
+            GROUP BY neighbourhood
+            HAVING COUNT(DISTINCT plowZone) > 1
+            ORDER BY zoneCount DESC, neighbourhood;
+        """;
+
+        try (PreparedStatement statement = this.db.prepareStatement(query);
+            ResultSet results = statement.executeQuery()) {
+
+            ArrayList<MultiPZNeighbourhoodInfo> neighbourhoods = new ArrayList<>();
+
+            while (results.next()) {
+                neighbourhoods.add(
+                    new MultiPZNeighbourhoodInfo(
+                        results.getString("neighbourhood"),
+                        results.getInt("zoneCount")
+                    )
+                );
+            }
+
+            return neighbourhoods;
+        }
+    }
 }

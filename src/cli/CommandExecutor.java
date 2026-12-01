@@ -22,8 +22,9 @@ public class CommandExecutor {
     private static final Command[] COMMANDS = new Command[]{
         new GetRoadInfo(),
         new ComputeLanePercentage(),
-        new GetSplitNeighbourhoods(),
         new GetAboveAverageWards(),
+        new GetMultiPlowZonedNeighbourhoods(),
+        new GetSplitNeighbourhoods(),
         new GetSharedNeighbourhoods(),
         new InsertRoad(),
         new InsertSegment(),

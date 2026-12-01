@@ -574,6 +574,69 @@ public class DBLoader {
         }
     }
 
+    public PlowZoneImpactInfo getPlowZoneImpact(String plowZone) throws SQLException {
+        
+        // each plow zones address and neighbourhood and wards reach 
+        final String query = """
+            SELECT
+                plowZone,
+                COUNT(*) AS addressCount,
+                COUNT(DISTINCT neighbourhood) AS neighbourhoodCount,
+                COUNT(DISTINCT neighbourhoodWard) AS wardCount
+            FROM address
+            WHERE plowZone = ?
+            GROUP BY plowZone;
+        """;
+
+        try (PreparedStatement statement = this.db.prepareStatement(query)) {
+
+            statement.setString(1, plowZone);
+
+            try (ResultSet results = statement.executeQuery()) {
+
+                if (results.next()) {
+                    return new PlowZoneImpactInfo(
+                        results.getString("plowZone"),
+                        results.getInt("addressCount"),
+                        results.getInt("neighbourhoodCount"),
+                        results.getInt("wardCount")
+                    );
+                }
+
+                throw new SQLException("No plow zone found with that ID.");
+            }
+        }
+    }
+
+    public ArrayList<String> getAddressPlowZones(int streetNumber, String roadName) throws SQLException {
+
+        // simple query prints out plow zones assigned to a single address (service calls)
+        final String query = """
+            SELECT DISTINCT plowZone
+            FROM address
+            WHERE streetNumber = ?
+            AND roadName = ?
+            AND plowZone IS NOT NULL
+            ORDER BY plowZone;
+        """;
+
+        try (PreparedStatement statement = this.db.prepareStatement(query)) {
+
+            statement.setInt(1, streetNumber);
+            statement.setString(2, roadName);
+
+            try (ResultSet results = statement.executeQuery()) {
+
+                ArrayList<String> zones = new ArrayList<>();
+
+                while (results.next()) {
+                    zones.add(results.getString("plowZone"));
+                }
+
+                return zones;
+            }
+        }
+    }
     /**
      * Returns each school division along with the total number of addresses
      * within it and the number and percentage of those addresses in school

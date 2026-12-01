@@ -26,7 +26,11 @@ public class CommandExecutor {
         new GetRoadInfo(),
         new ComputeLanePercentage(),
         new GetAboveAverageWards(),
+
         new GetMultiPlowZonedNeighbourhoods(),
+        new GetPlowZoneImpact(),
+        new GetAddressPlowZone(),
+
         new GetSplitNeighbourhoods(),
         new GetSharedNeighbourhoods(),
         new GetAddressesBySchoolDivision(),

@@ -26,7 +26,7 @@ public class GetRoadInfo implements LoadCommand {
 
     @Override
     public void execute(ParsingHelper in, DBLoader db) throws SQLException {
-        String roadName = in.getString("Enter road name: ");
+        String roadName = in.getString("Enter road name eg(Heather Rd): ");
 
         ArrayList<RoadInfo> results = db.getRoadInfo(roadName);
 

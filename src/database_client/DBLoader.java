@@ -578,8 +578,8 @@ public class DBLoader {
                     );
                 }
 
-                return null;
+                throw new SQLException("No plow zone found with that ID.");
             }
+        }
     }
-}
 }

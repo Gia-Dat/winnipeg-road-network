@@ -25,13 +25,22 @@ public class GetPlowZoneImpact implements LoadCommand{
     }
 
     @Override
-    public void execute(ParsingHelper in, DBLoader db) throws SQLException {
-        ArrayList<PlowZoneImpactInfo> results = db.getPlowZoneImpact();
+    public void execute(ParsingHelper in, DBLoader db)throws SQLException {
 
-        PlowZoneImpactPrinter printer = new PlowZoneImpactPrinter();
-        for (PlowZoneImpactInfo result : results) {
+        String plowZone = in.getString(
+            "Enter plow zone ID (e.g. A,B,V): "
+        );
+
+        try {
+            PlowZoneImpactInfo result =db.getPlowZoneImpact(plowZone);
+            PlowZoneImpactPrinter printer = new PlowZoneImpactPrinter();
             printer.printRow(result);
+
+        } catch (SQLException e) {
+            System.out.println(
+                "No matching plow zone was found. " +
+                "Try an existing zone ID."
+            );
         }
     }
-    
 }

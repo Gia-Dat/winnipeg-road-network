@@ -7,7 +7,7 @@ public class PlowZoneImpactPrinter {
     public void printRow(PlowZoneImpactInfo info) {
 
         System.out.println();
-        System.out.println("========== PLOW ZONE IMPACT REPORT ==========");
+        System.out.println("========== PLOW ZONE IMPACT REPORT (#) ==========");
         System.out.printf("Plow Zone:                %s%n",
                 info.plowZone());
         System.out.printf("Addresses Covered:        %d%n",

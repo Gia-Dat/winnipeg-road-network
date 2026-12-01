@@ -66,7 +66,12 @@ The application will:
 > roadInfo
 
 Enter road name:
-Portage Avenue
+Portage Av
 ```
-
 The application will retrieve matching road information and display the results in a formatted table.
+
+All further commands will follow the same usage:
+
+- Commands that require user input will prompt the user and explain the input requirements if failed.
+- Commands that take no input will execute immediately.
+- Commands that have a significant effect on the database as a whole will require user confirmation before execution.

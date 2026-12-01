@@ -8,7 +8,7 @@ import java.util.ArrayList;
 
 public class GetAddressPlowZone implements LoadCommand {
     private static final String KEYWORD = "addressPlowZone";
-    private static final String DESCRIPTION = "Find all plow zones that may service a given address";
+    private static final String DESCRIPTION = "Find all plow zones that may service a given address (service calls)";
 
     @Override
     public String getKeyword() {

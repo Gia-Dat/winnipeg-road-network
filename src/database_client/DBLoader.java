@@ -636,6 +636,7 @@ public class DBLoader {
                 return zones;
             }
         }
+    }
     /**
      * Returns each school division along with the total number of addresses
      * within it and the number and percentage of those addresses in school

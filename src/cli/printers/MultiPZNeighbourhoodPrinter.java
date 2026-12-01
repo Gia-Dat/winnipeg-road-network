@@ -1,16 +1,13 @@
 package cli.printers;
 import records.MultiPZNeighbourhoodInfo;
 
-/**
- * Prints RoadInfo records to the terminal in tabular form.
- */
 public class MultiPZNeighbourhoodPrinter {
     private final TablePrinter tablePrinter;
 
     public MultiPZNeighbourhoodPrinter() {
         this.tablePrinter = new TablePrinter(
                 new String[]{
-                    "Neighboorhood", "(#) Plow Zones Assigned"
+                    "Neighbourhood Name", "(#) Plow Zones Assigned"
                 }
         );
 

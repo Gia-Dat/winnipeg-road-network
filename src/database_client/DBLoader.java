@@ -518,8 +518,6 @@ public class DBLoader {
         }
     }
 
-
-
     public ArrayList<MultiPZNeighbourhoodInfo> getMultiPZNeighbourhoods()
             throws SQLException {
 
@@ -550,4 +548,38 @@ public class DBLoader {
             return neighbourhoods;
         }
     }
+
+    public PlowZoneImpactInfo getPlowZoneImpact(String plowZone) throws SQLException {
+        
+        // each plow zones address and neighbourhood and wards reach 
+        final String query = """
+            SELECT
+                plowZone,
+                COUNT(*) AS addressCount,
+                COUNT(DISTINCT neighbourhood) AS neighbourhoodCount,
+                COUNT(DISTINCT neighbourhoodWard) AS wardCount
+            FROM address
+            WHERE plowZone = ?
+            GROUP BY plowZone;
+        """;
+
+        try (PreparedStatement statement = this.db.prepareStatement(query)) {
+
+            statement.setString(1, plowZone);
+
+            try (ResultSet results = statement.executeQuery()) {
+
+                if (results.next()) {
+                    return new PlowZoneImpactInfo(
+                        results.getString("plowZone"),
+                        results.getInt("addressCount"),
+                        results.getInt("neighbourhoodCount"),
+                        results.getInt("wardCount")
+                    );
+                }
+
+                return null;
+            }
+    }
+}
 }

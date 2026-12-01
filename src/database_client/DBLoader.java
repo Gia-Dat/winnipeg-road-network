@@ -626,38 +626,35 @@ public class DBLoader {
         return neighbourhoods;
     }
 
-}
-
     /**
      * Returns the top 10 neighbourhoods with the highest share of addresses
      * outside any plow zone, compared against the city average.
      */
     public ArrayList<UncoveredNeighbourhoodInfo> getUncoveredNeighbourhoods(
-        int minAddresses
-    ) throws SQLException {
+            int minAddresses) throws SQLException {
         final String query = """
-            WITH hood AS (
-                SELECT neighbourhood,
-                       COUNT(*) AS total,
-                       SUM(CASE WHEN plowZone IS NULL THEN 1 ELSE 0 END) AS uncovered
-                FROM address
-                GROUP BY neighbourhood
-                HAVING COUNT(*) >= ?
-            ),
-            city AS (
-                SELECT 100.0 * SUM(CASE WHEN plowZone IS NULL THEN 1 ELSE 0 END) / COUNT(*) AS pct
-                FROM address
-            )
-            SELECT TOP 10
-                   h.neighbourhood,
-                   h.total,
-                   h.uncovered,
-                   ROUND(100.0 * h.uncovered / h.total, 2) AS pctUncovered,
-                   ROUND(100.0 * h.uncovered / h.total - c.pct, 2) AS pointsAboveCity
-            FROM hood h
-            CROSS JOIN city c
-            ORDER BY pctUncovered DESC, h.neighbourhood;
-        """;
+                    WITH hood AS (
+                        SELECT neighbourhood,
+                               COUNT(*) AS total,
+                               SUM(CASE WHEN plowZone IS NULL THEN 1 ELSE 0 END) AS uncovered
+                        FROM address
+                        GROUP BY neighbourhood
+                        HAVING COUNT(*) >= ?
+                    ),
+                    city AS (
+                        SELECT 100.0 * SUM(CASE WHEN plowZone IS NULL THEN 1 ELSE 0 END) / COUNT(*) AS pct
+                        FROM address
+                    )
+                    SELECT TOP 10
+                           h.neighbourhood,
+                           h.total,
+                           h.uncovered,
+                           ROUND(100.0 * h.uncovered / h.total, 2) AS pctUncovered,
+                           ROUND(100.0 * h.uncovered / h.total - c.pct, 2) AS pointsAboveCity
+                    FROM hood h
+                    CROSS JOIN city c
+                    ORDER BY pctUncovered DESC, h.neighbourhood;
+                """;
 
         try (PreparedStatement statement = this.db.prepareStatement(query)) {
             statement.setInt(1, minAddresses);
@@ -666,14 +663,14 @@ public class DBLoader {
                 ArrayList<UncoveredNeighbourhoodInfo> neighbourhoods = new ArrayList<>();
                 while (results.next()) {
                     neighbourhoods.add(new UncoveredNeighbourhoodInfo(
-                        results.getString("neighbourhood"),
-                        results.getInt("total"),
-                        results.getInt("uncovered"),
-                        results.getDouble("pctUncovered"),
-                        results.getDouble("pointsAboveCity")
-                    ));
+                            results.getString("neighbourhood"),
+                            results.getInt("total"),
+                            results.getInt("uncovered"),
+                            results.getDouble("pctUncovered"),
+                            results.getDouble("pointsAboveCity")));
                 }
                 return neighbourhoods;
             }
         }
     }
+}

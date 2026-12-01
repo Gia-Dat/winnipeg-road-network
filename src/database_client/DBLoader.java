@@ -1,4 +1,5 @@
 package database_client;
+
 import records.*;
 import java.sql.*;
 import java.util.ArrayList;
@@ -20,12 +21,12 @@ public class DBLoader {
      */
     public Road getRoad(String name, String qualifier) throws SQLException {
         final String query = """
-            SELECT *
-            FROM road
-            WHERE
-                name = ? AND
-                qualifier = ?
-        """;
+                    SELECT *
+                    FROM road
+                    WHERE
+                        name = ? AND
+                        qualifier = ?
+                """;
 
         try (PreparedStatement statement = this.db.prepareStatement(query)) {
             statement.setString(1, name);
@@ -36,11 +37,10 @@ public class DBLoader {
             Road road = null;
             if (results.next()) {
                 road = new Road(
-                    results.getString("name"),
-                    results.getString("qualifier"),
-                    results.getDouble("startMeasure"),
-                    results.getDouble("endMeasure")
-                );
+                        results.getString("name"),
+                        results.getString("qualifier"),
+                        results.getDouble("startMeasure"),
+                        results.getDouble("endMeasure"));
             }
 
             return road;
@@ -52,16 +52,15 @@ public class DBLoader {
      * null if no such segment exists.
      */
     public Segment getSegment(
-        Road road, double startMeasure
-    ) throws SQLException {
+            Road road, double startMeasure) throws SQLException {
         final String query = """
-            SELECT *
-            FROM segment
-            WHERE
-                roadName = ? AND
-                roadQualifier = ? AND
-                startMeasure = ?
-        """;
+                    SELECT *
+                    FROM segment
+                    WHERE
+                        roadName = ? AND
+                        roadQualifier = ? AND
+                        startMeasure = ?
+                """;
 
         try (PreparedStatement statement = this.db.prepareStatement(query)) {
             statement.setString(1, road.name());
@@ -73,13 +72,12 @@ public class DBLoader {
             Segment segment = null;
             if (results.next()) {
                 segment = new Segment(
-                    road,
-                    results.getDouble("startMeasure"),
-                    results.getDouble("endMeasure"),
-                    results.getString("streetClass"),
-                    results.getInt("numLanes"),
-                    results.getBoolean("oneWay")
-                );
+                        road,
+                        results.getDouble("startMeasure"),
+                        results.getDouble("endMeasure"),
+                        results.getString("streetClass"),
+                        results.getInt("numLanes"),
+                        results.getBoolean("oneWay"));
             }
 
             return segment;
@@ -91,16 +89,15 @@ public class DBLoader {
      * or null if no such speed limit exists.
      */
     public SpeedLimit getSpeedLimit(
-        Road road, double startMeasure
-    ) throws SQLException {
+            Road road, double startMeasure) throws SQLException {
         final String query = """
-            SELECT *
-            FROM speedLimit
-            WHERE
-                roadName = ? AND
-                roadQualifier = ? AND
-                startMeasure = ?
-        """;
+                    SELECT *
+                    FROM speedLimit
+                    WHERE
+                        roadName = ? AND
+                        roadQualifier = ? AND
+                        startMeasure = ?
+                """;
 
         try (PreparedStatement statement = this.db.prepareStatement(query)) {
             statement.setString(1, road.name());
@@ -112,11 +109,10 @@ public class DBLoader {
             SpeedLimit speedLimit = null;
             if (results.next()) {
                 speedLimit = new SpeedLimit(
-                    road,
-                    results.getDouble("startMeasure"),
-                    results.getDouble("endMeasure"),
-                    results.getInt("maxKmPerHour")
-                );
+                        road,
+                        results.getDouble("startMeasure"),
+                        results.getDouble("endMeasure"),
+                        results.getInt("maxKmPerHour"));
             }
 
             return speedLimit;
@@ -128,16 +124,15 @@ public class DBLoader {
      * null if no such school zone exists.
      */
     public SchoolZone getSchoolZone(
-        SpeedLimit speedLimit
-    ) throws SQLException {
+            SpeedLimit speedLimit) throws SQLException {
         final String query = """
-            SELECT *
-            FROM schoolZone
-            WHERE 
-                roadName = ? AND
-                roadQualifier = ? AND
-                startMeasure = ?
-        """;
+                    SELECT *
+                    FROM schoolZone
+                    WHERE
+                        roadName = ? AND
+                        roadQualifier = ? AND
+                        startMeasure = ?
+                """;
 
         try (PreparedStatement statement = this.db.prepareStatement(query)) {
             statement.setString(1, speedLimit.road().name());
@@ -149,11 +144,10 @@ public class DBLoader {
             SchoolZone schoolZone = null;
             if (results.next()) {
                 schoolZone = new SchoolZone(
-                    speedLimit,
-                    results.getString("schoolName"),
-                    results.getString("effectiveDaysDesc"),
-                    results.getString("effectiveTimesDesc")
-                );
+                        speedLimit,
+                        results.getString("schoolName"),
+                        results.getString("effectiveDaysDesc"),
+                        results.getString("effectiveTimesDesc"));
             }
 
             return schoolZone;
@@ -165,13 +159,12 @@ public class DBLoader {
      * school division exists.
      */
     public SchoolDivision getSchoolDivision(
-        String name
-    ) throws SQLException {
+            String name) throws SQLException {
         final String query = """
-            SELECT *
-            FROM schoolDivision
-            WHERE name = ?
-        """;
+                    SELECT *
+                    FROM schoolDivision
+                    WHERE name = ?
+                """;
 
         try (PreparedStatement statement = this.db.prepareStatement(query)) {
             statement.setString(1, name);
@@ -181,9 +174,8 @@ public class DBLoader {
             SchoolDivision schoolDivision = null;
             if (results.next()) {
                 schoolDivision = new SchoolDivision(
-                    results.getString("name"),
-                    results.getString("websiteUrl")
-                );
+                        results.getString("name"),
+                        results.getString("websiteUrl"));
             }
 
             return schoolDivision;
@@ -195,15 +187,14 @@ public class DBLoader {
      * and ward ID, or null if no such school division ward exists.
      */
     public SchoolDivisionWard getSchoolDivisionWard(
-        SchoolDivision schoolDivision, int wardID
-    ) throws SQLException {
+            SchoolDivision schoolDivision, int wardID) throws SQLException {
         final String query = """
-            SELECT *
-            FROM schoolDivisionWard
-            WHERE
-                schoolDivisionName = ? AND
-                wardID = ?
-        """;
+                    SELECT *
+                    FROM schoolDivisionWard
+                    WHERE
+                        schoolDivisionName = ? AND
+                        wardID = ?
+                """;
 
         try (PreparedStatement statement = this.db.prepareStatement(query)) {
             statement.setString(1, schoolDivision.name());
@@ -214,8 +205,7 @@ public class DBLoader {
             SchoolDivisionWard schoolDivisionWard = null;
             if (results.next()) {
                 schoolDivisionWard = new SchoolDivisionWard(
-                    schoolDivision, wardID
-                );
+                        schoolDivision, wardID);
             }
 
             return schoolDivisionWard;
@@ -228,11 +218,11 @@ public class DBLoader {
      */
     public Neighbourhood getNeighbourhood(String name) throws SQLException {
         final String query = """
-            SELECT *
-            FROM neighbourhood
-            WHERE
-                name = ?
-        """;
+                    SELECT *
+                    FROM neighbourhood
+                    WHERE
+                        name = ?
+                """;
 
         try (PreparedStatement statement = this.db.prepareStatement(query)) {
             statement.setString(1, name);
@@ -242,8 +232,7 @@ public class DBLoader {
             Neighbourhood neighbourhood = null;
             if (results.next()) {
                 neighbourhood = new Neighbourhood(
-                    results.getString("name")
-                );
+                        results.getString("name"));
             }
 
             return neighbourhood;
@@ -255,15 +244,14 @@ public class DBLoader {
      * ID, or null if no such neighbourhood ward exists.
      */
     public NeighbourhoodWard getNeighbourhoodWard(
-        Neighbourhood neighbourhood, int wardID
-    ) throws SQLException {
+            Neighbourhood neighbourhood, int wardID) throws SQLException {
         final String query = """
-            SELECT *
-            FROM neighbourhoodWard
-            WHERE
-                neighbourhoodName = ? AND
-                wardID = ?
-        """;
+                    SELECT *
+                    FROM neighbourhoodWard
+                    WHERE
+                        neighbourhoodName = ? AND
+                        wardID = ?
+                """;
 
         try (PreparedStatement statement = this.db.prepareStatement(query)) {
             statement.setString(1, neighbourhood.name());
@@ -274,8 +262,7 @@ public class DBLoader {
             NeighbourhoodWard neighbourhoodWard = null;
             if (results.next()) {
                 neighbourhoodWard = new NeighbourhoodWard(
-                    neighbourhood, wardID
-                );
+                        neighbourhood, wardID);
             }
 
             return neighbourhoodWard;
@@ -288,10 +275,10 @@ public class DBLoader {
      */
     public PlowZone getPlowZone(String zoneID) throws SQLException {
         final String query = """
-            SELECT *
-            FROM plowZone
-            WHERE zoneID = ?
-        """;
+                    SELECT *
+                    FROM plowZone
+                    WHERE zoneID = ?
+                """;
 
         try (PreparedStatement statement = this.db.prepareStatement(query)) {
             statement.setString(1, zoneID);
@@ -301,9 +288,8 @@ public class DBLoader {
             PlowZone plowZone = null;
             if (results.next()) {
                 plowZone = new PlowZone(
-                    results.getString("zoneID"),
-                    results.getString("name")
-                );
+                        results.getString("zoneID"),
+                        results.getString("name"));
             }
 
             return plowZone;
@@ -315,30 +301,29 @@ public class DBLoader {
      * of lanes.
      */
     public double getLaneCountPercentage(
-        String roadName, String roadQualifier, int numLanes
-    ) throws SQLException {
+            String roadName, String roadQualifier, int numLanes) throws SQLException {
         final String query = """
-            WITH segmentPercentage AS (
-            	SELECT
-            		road.name,
-            		road.qualifier,
-            		segment.startMeasure,\s
-            		segment.endMeasure,
-            		segment.numLanes,
-            		100.00 * (segment.endMeasure - segment.startMeasure)\s
-            		/ (road.endMeasure - road.startMeasure) AS percentageOfRoad
-            	FROM road
-            	LEFT JOIN segment ON
-            		road.name = segment.roadName AND
-            		road.qualifier = segment.roadQualifier
-            )
-            SELECT SUM(percentageOfRoad) AS totalPercentage
-            FROM segmentPercentage
-            WHERE\s
-            	name = ? AND
-            	qualifier = ? AND 
-            	numLanes = ?;
-        """;
+                    WITH segmentPercentage AS (
+                    	SELECT
+                    		road.name,
+                    		road.qualifier,
+                    		segment.startMeasure,\s
+                    		segment.endMeasure,
+                    		segment.numLanes,
+                    		100.00 * (segment.endMeasure - segment.startMeasure)\s
+                    		/ (road.endMeasure - road.startMeasure) AS percentageOfRoad
+                    	FROM road
+                    	LEFT JOIN segment ON
+                    		road.name = segment.roadName AND
+                    		road.qualifier = segment.roadQualifier
+                    )
+                    SELECT SUM(percentageOfRoad) AS totalPercentage
+                    FROM segmentPercentage
+                    WHERE\s
+                    	name = ? AND
+                    	qualifier = ? AND
+                    	numLanes = ?;
+                """;
 
         try (PreparedStatement statement = this.db.prepareStatement(query)) {
             statement.setString(1, roadName);
@@ -359,12 +344,12 @@ public class DBLoader {
      * Returns the names of all roads whose name contains the given keyword.
      */
     public ArrayList<String> getRoadsByPartialMatch(String partialRoadName)
-        throws SQLException{
+            throws SQLException {
         final String query = """
-            SELECT DISTINCT TOP 50 name
-            FROM road
-            WHERE name LIKE ?
-        """;
+                    SELECT DISTINCT TOP 50 name
+                    FROM road
+                    WHERE name LIKE ?
+                """;
 
         ArrayList<String> similarNames = new ArrayList<>();
 
@@ -385,37 +370,35 @@ public class DBLoader {
      * the given name (including speed limit information).
      */
     public ArrayList<RoadInfo> getRoadInfo(
-        String roadName
-    ) throws SQLException {
+            String roadName) throws SQLException {
         final String query = """
-            SELECT DISTINCT TOP 30
-                segment.roadName,
-                segment.roadQualifier,
-                speedLimit.maxKmPerHour,
-                segment.numLanes,
-                segment.streetClass,
-                segment.oneway,
-                IIF(segment.startMeasure > speedLimit.startMeasure OR speedLimit.startMeasure IS NULL,
-                    segment.startMeasure, speedLimit.startMeasure) AS startMeasure, -- i.e. GREATEST()
-                IIF(segment.endMeasure < speedLimit.endMeasure OR speedLimit.endMeasure IS NULL,
-                    segment.endMeasure, speedLimit.endMeasure) AS endMeasure -- i.e. LEAST()
-            FROM road LEFT JOIN segment ON
-                road.name = segment.roadName AND
-                road.qualifier = segment.roadQualifier
-            LEFT JOIN speedLimit ON
-                segment.roadName = speedLimit.roadName AND
-                segment.roadQualifier = speedLimit.roadQualifier AND
-                segment.startMeasure < speedLimit.endMeasure AND
-                speedLimit.startMeasure < segment.endMeasure
-            WHERE segment.roadName = ?
-            ORDER BY startMeasure
-        """;
+                    SELECT DISTINCT TOP 30
+                        segment.roadName,
+                        segment.roadQualifier,
+                        speedLimit.maxKmPerHour,
+                        segment.numLanes,
+                        segment.streetClass,
+                        segment.oneway,
+                        IIF(segment.startMeasure > speedLimit.startMeasure OR speedLimit.startMeasure IS NULL,
+                            segment.startMeasure, speedLimit.startMeasure) AS startMeasure, -- i.e. GREATEST()
+                        IIF(segment.endMeasure < speedLimit.endMeasure OR speedLimit.endMeasure IS NULL,
+                            segment.endMeasure, speedLimit.endMeasure) AS endMeasure -- i.e. LEAST()
+                    FROM road LEFT JOIN segment ON
+                        road.name = segment.roadName AND
+                        road.qualifier = segment.roadQualifier
+                    LEFT JOIN speedLimit ON
+                        segment.roadName = speedLimit.roadName AND
+                        segment.roadQualifier = speedLimit.roadQualifier AND
+                        segment.startMeasure < speedLimit.endMeasure AND
+                        speedLimit.startMeasure < segment.endMeasure
+                    WHERE segment.roadName = ?
+                    ORDER BY startMeasure
+                """;
 
         try (PreparedStatement statement = this.db.prepareStatement(query)) {
             statement.setString(1, roadName);
 
             ResultSet results = statement.executeQuery();
-
 
             ArrayList<RoadInfo> roadInfos = new ArrayList<>();
             while (results.next()) {
@@ -425,15 +408,14 @@ public class DBLoader {
                 }
 
                 roadInfos.add(new RoadInfo(
-                    results.getString("roadName"),
-                    results.getString("roadQualifier"),
-                    maxKmPerHour,
-                    results.getInt("numLanes"),
-                    results.getString("streetClass"),
-                    results.getBoolean("oneWay"),
-                    results.getDouble("startMeasure"),
-                    results.getDouble("endMeasure")
-                ));
+                        results.getString("roadName"),
+                        results.getString("roadQualifier"),
+                        maxKmPerHour,
+                        results.getInt("numLanes"),
+                        results.getString("streetClass"),
+                        results.getBoolean("oneWay"),
+                        results.getDouble("startMeasure"),
+                        results.getDouble("endMeasure")));
             }
 
             return roadInfos;
@@ -443,38 +425,37 @@ public class DBLoader {
     /** Returns the first 15 neighbourhoods split across school divisions. */
     public ArrayList<SplitNeighbourhoodInfo> getSplitNeighbourhoods() throws SQLException {
         final String query = """
-            WITH counts AS (
-                SELECT neighbourhood, schoolDivision, COUNT(*) AS n
-                FROM address
-                GROUP BY neighbourhood, schoolDivision
-            ),
-            ranked AS (
-                SELECT *,
-                    SUM(n) OVER (PARTITION BY neighbourhood) AS total,
-                    COUNT(*) OVER (PARTITION BY neighbourhood) AS divisions,
-                    ROW_NUMBER() OVER (
-                        PARTITION BY neighbourhood ORDER BY n DESC, schoolDivision
-                    ) AS rk
-                FROM counts
-            )
-            SELECT TOP 15 neighbourhood, divisions,
-                schoolDivision AS dominantDivision,
-                ROUND(100.0 * n / total, 1) AS pctInDominant
-            FROM ranked
-            WHERE rk = 1 AND divisions > 1
-            ORDER BY divisions DESC, pctInDominant ASC, neighbourhood;
-        """;
+                    WITH counts AS (
+                        SELECT neighbourhood, schoolDivision, COUNT(*) AS n
+                        FROM address
+                        GROUP BY neighbourhood, schoolDivision
+                    ),
+                    ranked AS (
+                        SELECT *,
+                            SUM(n) OVER (PARTITION BY neighbourhood) AS total,
+                            COUNT(*) OVER (PARTITION BY neighbourhood) AS divisions,
+                            ROW_NUMBER() OVER (
+                                PARTITION BY neighbourhood ORDER BY n DESC, schoolDivision
+                            ) AS rk
+                        FROM counts
+                    )
+                    SELECT TOP 15 neighbourhood, divisions,
+                        schoolDivision AS dominantDivision,
+                        ROUND(100.0 * n / total, 1) AS pctInDominant
+                    FROM ranked
+                    WHERE rk = 1 AND divisions > 1
+                    ORDER BY divisions DESC, pctInDominant ASC, neighbourhood;
+                """;
 
         try (PreparedStatement statement = this.db.prepareStatement(query);
-             ResultSet results = statement.executeQuery()) {
+                ResultSet results = statement.executeQuery()) {
             ArrayList<SplitNeighbourhoodInfo> neighbourhoods = new ArrayList<>();
             while (results.next()) {
                 neighbourhoods.add(new SplitNeighbourhoodInfo(
-                    results.getString("neighbourhood"),
-                    results.getInt("divisions"),
-                    results.getString("dominantDivision"),
-                    results.getDouble("pctInDominant")
-                ));
+                        results.getString("neighbourhood"),
+                        results.getInt("divisions"),
+                        results.getString("dominantDivision"),
+                        results.getDouble("pctInDominant")));
             }
             return neighbourhoods;
         }
@@ -483,37 +464,36 @@ public class DBLoader {
     /** Returns the first 20 wards above their own division's average. */
     public ArrayList<WardAddressInfo> getAboveAverageWards() throws SQLException {
         final String query = """
-            WITH wardCounts AS (
-                SELECT sdw.schoolDivisionName, sdw.wardID, sd.websiteUrl,
-                    COUNT(a.addressID) AS addresses
-                FROM schoolDivisionWard sdw
-                JOIN schoolDivision sd ON sd.name = sdw.schoolDivisionName
-                LEFT JOIN address a ON a.schoolDivisionWard = sdw.wardID
-                    AND a.schoolDivision = sdw.schoolDivisionName
-                GROUP BY sdw.schoolDivisionName, sdw.wardID, sd.websiteUrl
-            ),
-            wardAverage AS (
-                SELECT *, AVG(addresses * 1.0) OVER (
-                    PARTITION BY schoolDivisionName
-                ) AS avgAddresses
-                FROM wardCounts
-            )
-            SELECT TOP 20 schoolDivisionName, wardID, websiteUrl, addresses
-            FROM wardAverage
-            WHERE addresses > avgAddresses
-            ORDER BY addresses DESC, schoolDivisionName, wardID;
-        """;
+                    WITH wardCounts AS (
+                        SELECT sdw.schoolDivisionName, sdw.wardID, sd.websiteUrl,
+                            COUNT(a.addressID) AS addresses
+                        FROM schoolDivisionWard sdw
+                        JOIN schoolDivision sd ON sd.name = sdw.schoolDivisionName
+                        LEFT JOIN address a ON a.schoolDivisionWard = sdw.wardID
+                            AND a.schoolDivision = sdw.schoolDivisionName
+                        GROUP BY sdw.schoolDivisionName, sdw.wardID, sd.websiteUrl
+                    ),
+                    wardAverage AS (
+                        SELECT *, AVG(addresses * 1.0) OVER (
+                            PARTITION BY schoolDivisionName
+                        ) AS avgAddresses
+                        FROM wardCounts
+                    )
+                    SELECT TOP 20 schoolDivisionName, wardID, websiteUrl, addresses
+                    FROM wardAverage
+                    WHERE addresses > avgAddresses
+                    ORDER BY addresses DESC, schoolDivisionName, wardID;
+                """;
 
         try (PreparedStatement statement = this.db.prepareStatement(query);
-             ResultSet results = statement.executeQuery()) {
+                ResultSet results = statement.executeQuery()) {
             ArrayList<WardAddressInfo> wards = new ArrayList<>();
             while (results.next()) {
                 wards.add(new WardAddressInfo(
-                    results.getString("schoolDivisionName"),
-                    results.getInt("wardID"),
-                    results.getString("websiteUrl"),
-                    results.getInt("addresses")
-                ));
+                        results.getString("schoolDivisionName"),
+                        results.getInt("wardID"),
+                        results.getString("websiteUrl"),
+                        results.getInt("addresses")));
             }
             return wards;
         }
@@ -521,14 +501,13 @@ public class DBLoader {
 
     /** Returns neighbourhoods containing addresses in both chosen divisions. */
     public ArrayList<String> getSharedNeighbourhoods(
-        String divisionA, String divisionB
-    ) throws SQLException {
+            String divisionA, String divisionB) throws SQLException {
         final String query = """
-            SELECT neighbourhood FROM address WHERE schoolDivision = ?
-            INTERSECT
-            SELECT neighbourhood FROM address WHERE schoolDivision = ?
-            ORDER BY neighbourhood;
-        """;
+                    SELECT neighbourhood FROM address WHERE schoolDivision = ?
+                    INTERSECT
+                    SELECT neighbourhood FROM address WHERE schoolDivision = ?
+                    ORDER BY neighbourhood;
+                """;
 
         try (PreparedStatement statement = this.db.prepareStatement(query)) {
             statement.setString(1, divisionA);
@@ -547,27 +526,25 @@ public class DBLoader {
             throws SQLException {
 
         final String query = """
-            SELECT
-                neighbourhood,
-                COUNT(DISTINCT plowZone) AS zoneCount
-            FROM address
-            GROUP BY neighbourhood
-            HAVING COUNT(DISTINCT plowZone) > 1
-            ORDER BY zoneCount DESC, neighbourhood;
-        """;
+                    SELECT
+                        neighbourhood,
+                        COUNT(DISTINCT plowZone) AS zoneCount
+                    FROM address
+                    GROUP BY neighbourhood
+                    HAVING COUNT(DISTINCT plowZone) > 1
+                    ORDER BY zoneCount DESC, neighbourhood;
+                """;
 
         try (PreparedStatement statement = this.db.prepareStatement(query);
-            ResultSet results = statement.executeQuery()) {
+                ResultSet results = statement.executeQuery()) {
 
             ArrayList<MultiPZNeighbourhoodInfo> neighbourhoods = new ArrayList<>();
 
             while (results.next()) {
                 neighbourhoods.add(
-                    new MultiPZNeighbourhoodInfo(
-                        results.getString("neighbourhood"),
-                        results.getInt("zoneCount")
-                    )
-                );
+                        new MultiPZNeighbourhoodInfo(
+                                results.getString("neighbourhood"),
+                                results.getInt("zoneCount")));
             }
 
             return neighbourhoods;
@@ -580,24 +557,23 @@ public class DBLoader {
      * zones.
      */
     public ArrayList<AddressesBySchoolDivision> getAddressesBySchoolDivision()
-        throws SQLException {
+            throws SQLException {
         final String query = """
-            WITH szStreets AS (
-                	SELECT DISTINCT roadName, roadQualifier FROM SchoolZone
-                )
-                SELECT a.schoolDivision,
-                	COUNT(*) AS totalAddresses,
-                	SUM(CASE WHEN s.roadName IS NOT NULL THEN 1 ELSE 0 END) AS onSchoolZoneStreet,
-                	ROUND(100.0 * SUM(CASE WHEN s.roadName IS NOT NULL THEN 1 ELSE 0 END)/COUNT(*), 2) AS pct
-                FROM Address a
-                LEFT JOIN szStreets s
-                ON a.roadName = s.roadName AND a.roadQualifier = s.roadQualifier
-                GROUP BY a.schoolDivision
-                ORDER BY pct DESC;
-        """;
+                    WITH szStreets AS (
+                        	SELECT DISTINCT roadName, roadQualifier FROM SchoolZone
+                        )
+                        SELECT a.schoolDivision,
+                        	COUNT(*) AS totalAddresses,
+                        	SUM(CASE WHEN s.roadName IS NOT NULL THEN 1 ELSE 0 END) AS onSchoolZoneStreet,
+                        	ROUND(100.0 * SUM(CASE WHEN s.roadName IS NOT NULL THEN 1 ELSE 0 END)/COUNT(*), 2) AS pct
+                        FROM Address a
+                        LEFT JOIN szStreets s
+                        ON a.roadName = s.roadName AND a.roadQualifier = s.roadQualifier
+                        GROUP BY a.schoolDivision
+                        ORDER BY pct DESC;
+                """;
 
-        ArrayList<AddressesBySchoolDivision> addressesBySchoolDivision =
-            new ArrayList<>();
+        ArrayList<AddressesBySchoolDivision> addressesBySchoolDivision = new ArrayList<>();
 
         try (Statement statement = this.db.createStatement()) {
             statement.execute(query);
@@ -606,11 +582,10 @@ public class DBLoader {
 
             while (results.next()) {
                 addressesBySchoolDivision.add(new AddressesBySchoolDivision(
-                    results.getString("schoolDivision"),
-                    results.getInt("totalAddresses"),
-                    results.getInt("onSchoolZoneStreet"),
-                    results.getDouble("pct")
-                ));
+                        results.getString("schoolDivision"),
+                        results.getInt("totalAddresses"),
+                        results.getInt("onSchoolZoneStreet"),
+                        results.getDouble("pct")));
             }
         }
 
@@ -622,19 +597,19 @@ public class DBLoader {
      * by some plow zone.
      */
     public ArrayList<String> getNeighbourhoodsWithPartialPlowzoneCoverage()
-        throws SQLException {
+            throws SQLException {
         final String query = """
-            SELECT neighbourhood\s
-                FROM address\s
-                WHERE plowZone IS NOT NULL
-            
-                INTERSECT
-            
-                SELECT neighbourhood\s
-                FROM address\s
-                WHERE plowZone IS NULL
-                ORDER BY neighbourhood; 
-        """;
+                    SELECT neighbourhood\s
+                        FROM address\s
+                        WHERE plowZone IS NOT NULL
+
+                        INTERSECT
+
+                        SELECT neighbourhood\s
+                        FROM address\s
+                        WHERE plowZone IS NULL
+                        ORDER BY neighbourhood;
+                """;
 
         ArrayList<String> neighbourhoods = new ArrayList<>();
 
@@ -650,4 +625,55 @@ public class DBLoader {
 
         return neighbourhoods;
     }
+
 }
+
+    /**
+     * Returns the top 10 neighbourhoods with the highest share of addresses
+     * outside any plow zone, compared against the city average.
+     */
+    public ArrayList<UncoveredNeighbourhoodInfo> getUncoveredNeighbourhoods(
+        int minAddresses
+    ) throws SQLException {
+        final String query = """
+            WITH hood AS (
+                SELECT neighbourhood,
+                       COUNT(*) AS total,
+                       SUM(CASE WHEN plowZone IS NULL THEN 1 ELSE 0 END) AS uncovered
+                FROM address
+                GROUP BY neighbourhood
+                HAVING COUNT(*) >= ?
+            ),
+            city AS (
+                SELECT 100.0 * SUM(CASE WHEN plowZone IS NULL THEN 1 ELSE 0 END) / COUNT(*) AS pct
+                FROM address
+            )
+            SELECT TOP 10
+                   h.neighbourhood,
+                   h.total,
+                   h.uncovered,
+                   ROUND(100.0 * h.uncovered / h.total, 2) AS pctUncovered,
+                   ROUND(100.0 * h.uncovered / h.total - c.pct, 2) AS pointsAboveCity
+            FROM hood h
+            CROSS JOIN city c
+            ORDER BY pctUncovered DESC, h.neighbourhood;
+        """;
+
+        try (PreparedStatement statement = this.db.prepareStatement(query)) {
+            statement.setInt(1, minAddresses);
+
+            try (ResultSet results = statement.executeQuery()) {
+                ArrayList<UncoveredNeighbourhoodInfo> neighbourhoods = new ArrayList<>();
+                while (results.next()) {
+                    neighbourhoods.add(new UncoveredNeighbourhoodInfo(
+                        results.getString("neighbourhood"),
+                        results.getInt("total"),
+                        results.getInt("uncovered"),
+                        results.getDouble("pctUncovered"),
+                        results.getDouble("pointsAboveCity")
+                    ));
+                }
+                return neighbourhoods;
+            }
+        }
+    }

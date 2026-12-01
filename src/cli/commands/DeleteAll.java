@@ -1,9 +1,11 @@
 package cli.commands;
-import database_client.DBClient;
+import cli.commands.interfaces.EraseCommand;
+import cli.helpers.ParsingHelper;
+import database_client.DBEraser;
 import java.sql.SQLException;
-import java.util.Scanner;
+import static cli.helpers.ConsoleFeedbackHelper.success;
 
-public class DeleteAll implements Command {
+public class DeleteAll implements EraseCommand {
     private static final String KEYWORD = "clear";
     private static final String DESCRIPTION = "Deletes all data in the database";
 
@@ -19,17 +21,16 @@ public class DeleteAll implements Command {
     }
 
     @Override
-    public void execute(Scanner in, DBClient db) throws SQLException {
-        System.out.printf(
+    public void execute(ParsingHelper in, DBEraser db) throws SQLException {
+        String confirmation =  in.getOptionalString(String.format(
             "[!] Type '%s' again to confirm that you want to delete ALL data: ",
             KEYWORD
-        );
+        ));
 
-        String confirmation =  in.nextLine().trim().toLowerCase();
-        if (confirmation.equals(KEYWORD)) {
+        if (confirmation != null && confirmation.equals(KEYWORD)) {
             db.deleteAll();
 
-            System.out.println("All data has been deleted.");
+            success("All data has been deleted.");
         } else {
             System.out.println("Operation cancelled.");
         }

@@ -11,13 +11,28 @@ package cli.printers;
 public class TablePrinter {
     private final String[] columnHeaders;
 
-    private final int COLUMN_WIDTH = 15;
+    private final int[] columnWidths;
     private final String THREE_DOTS = "...";
     private final String VERTICAL_DELIMITER = " | ";
     private final String HORIZONTAL_DELIMITER = "-";
 
     public TablePrinter(String[] columnHeaders) {
         this.columnHeaders = columnHeaders;
+        this.columnWidths = new int[columnHeaders.length];
+        java.util.Arrays.fill(this.columnWidths, 15);
+    }
+
+    public TablePrinter(String[] columnHeaders, int[] columnWidths) {
+        if (columnHeaders.length != columnWidths.length) {
+            throw new IllegalArgumentException("One width is required per column.");
+        }
+        for (int width : columnWidths) {
+            if (width < THREE_DOTS.length()) {
+                throw new IllegalArgumentException("Column width must be at least 3.");
+            }
+        }
+        this.columnHeaders = columnHeaders;
+        this.columnWidths = columnWidths.clone();
     }
 
     public void printHeader() {
@@ -31,7 +46,7 @@ public class TablePrinter {
 
     public void printRow(String[] row) {
         for (int i = 0; i < row.length; i++) {
-            printAsColWidth(row[i]);
+            printAsColWidth(row[i], columnWidths[i]);
 
             if (i != row.length - 1) {
                 System.out.print(VERTICAL_DELIMITER);
@@ -40,27 +55,27 @@ public class TablePrinter {
         System.out.println();
     }
 
-    private void printAsColWidth(String text) {
-        text = this.padIfLessThanColLength(text);
-        text = this.truncateIfExceedsColLength(text);
+    private void printAsColWidth(String text, int columnWidth) {
+        text = this.padIfLessThanColLength(text, columnWidth);
+        text = this.truncateIfExceedsColLength(text, columnWidth);
 
         System.out.print(text);
     }
 
-    private String padIfLessThanColLength(String text) {
+    private String padIfLessThanColLength(String text, int columnWidth) {
         StringBuilder padder = new StringBuilder(text);
 
-        while (padder.length() < COLUMN_WIDTH) {
+        while (padder.length() < columnWidth) {
             padder.append(" ");
         }
 
         return padder.toString();
     }
 
-    private String truncateIfExceedsColLength(String text) {
-        if (text.length() > COLUMN_WIDTH) {
+    private String truncateIfExceedsColLength(String text, int columnWidth) {
+        if (text.length() > columnWidth) {
             text = text.substring(
-                0, COLUMN_WIDTH - THREE_DOTS.length()
+                0, columnWidth - THREE_DOTS.length()
             );
             text += "...";
         }
@@ -71,7 +86,7 @@ public class TablePrinter {
     private int tableWidth() {
         int numColumns = this.columnHeaders.length;
 
-        return (COLUMN_WIDTH * numColumns) +
+        return java.util.Arrays.stream(columnWidths).sum() +
                 ((numColumns - 1) * VERTICAL_DELIMITER.length());
     }
 }

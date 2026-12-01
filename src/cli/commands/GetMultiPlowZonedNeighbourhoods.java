@@ -8,7 +8,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 
 public class GetMultiPlowZonedNeighbourhoods implements LoadCommand{
-    private static final String KEYWORD = "Multi_PZ_Neighbourhoods";
+    private static final String KEYWORD = "multi_PZ_neighbourhoods";
     private static final String DESCRIPTION = "Find all neighboorhoods serviced by multiple plow zones";
     public GetMultiPlowZonedNeighbourhoods() {}
 

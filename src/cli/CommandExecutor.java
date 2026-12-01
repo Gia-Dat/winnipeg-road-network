@@ -23,16 +23,20 @@ public class CommandExecutor {
     private static final String HELP_CMD_KEYWORD = "help";
 
     private static final LoadCommand[] LOAD_COMMANDS = {
-            new GetRoadsByPartialMatch(),
-            new GetRoadInfo(),
-            new ComputeLanePercentage(),
-            new GetAboveAverageWards(),
-            new GetMultiPlowZonedNeighbourhoods(),
-            new GetSplitNeighbourhoods(),
-            new GetSharedNeighbourhoods(),
-            new GetAddressesBySchoolDivision(),
-            new GetNeighbourhoodsWithPartialPlowZoneCoverage(),
-            new GetUncoveredNeighbourhoods()
+        new GetRoadsByPartialMatch(),
+        new GetRoadInfo(),
+        new ComputeLanePercentage(),
+        new GetAboveAverageWards(),
+
+        new GetMultiPlowZonedNeighbourhoods(),
+        new GetPlowZoneImpact(),
+        new GetAddressPlowZone(),
+
+        new GetSplitNeighbourhoods(),
+        new GetSharedNeighbourhoods(),
+        new GetAddressesBySchoolDivision(),
+        new GetNeighbourhoodsWithPartialPlowZoneCoverage(),
+        new GetUncoveredNeighbourhoods()
     };
 
     private static final WriteCommand[] INSERT_COMMANDS = {

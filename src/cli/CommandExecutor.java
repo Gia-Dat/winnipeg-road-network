@@ -28,7 +28,8 @@ public class CommandExecutor {
         new GetMultiPlowZonedNeighbourhoods(),
         new GetSplitNeighbourhoods(),
         new GetSharedNeighbourhoods(),
-        new GetAddressesBySchoolDivision()
+        new GetAddressesBySchoolDivision(),
+        new GetNeighbourhoodsWithPartialPlowZoneCoverage()
     };
 
     private static final WriteCommand[] INSERT_COMMANDS = {

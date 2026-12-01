@@ -590,4 +590,38 @@ public class DBLoader {
 
         return addressesBySchoolDivision;
     }
+
+    /**
+     * Returns the names of all neighbourhoods that are only partially covered
+     * by some plow zone.
+     */
+    public ArrayList<String> getNeighbourhoodsWithPartialPlowzoneCoverage()
+        throws SQLException {
+        final String query = """
+            SELECT neighbourhood\s
+                FROM address\s
+                WHERE plowZone IS NOT NULL
+            
+                INTERSECT
+            
+                SELECT neighbourhood\s
+                FROM address\s
+                WHERE plowZone IS NULL
+                ORDER BY neighbourhood; 
+        """;
+
+        ArrayList<String> neighbourhoods = new ArrayList<>();
+
+        try (Statement statement = this.db.createStatement()) {
+            statement.execute(query);
+
+            ResultSet results = statement.getResultSet();
+
+            while (results.next()) {
+                neighbourhoods.add(results.getString("neighbourhood"));
+            }
+        }
+
+        return neighbourhoods;
+    }
 }

@@ -11,7 +11,7 @@ CommandExecutor
   ↓
 Command
   ↓
-DBClient
+DBLoader / DBWriter / DBEraser
   ↓
 SQL Database
   ↓
@@ -33,9 +33,9 @@ Application execution begins in `Main.java`.
 1. Create a `Scanner` for user input.
 2. Establish a database connection through `DBConnection`.
 3. Read credentials from `auth.cfg`.
-4. Create a `DBClient` using the active connection.
+4. Create `DBLoader`, `DBWriter`, and `DBEraser` using the active connection.
 5. Start the command-line interface through `CommandExecutor`.
-6. Reads input from user through comman-line interface and identifies a query.
+6. Read input from user through command-line interface and identifies a query.
 
 ```text
 Main
@@ -60,7 +60,7 @@ CommandExecutor
     ↓
 Command
     ↓
-DBClient
+DBLoader / DBWriter / DBEraser
     ↓
 SQL Query
     ↓
@@ -85,7 +85,7 @@ Responsible for:
 - Creating the JDBC connection
 - Returning the database connection to the application
 
-### DBClient
+### DBLoader / DBWriter / DBEraser
 
 Responsible for:
 
@@ -101,7 +101,7 @@ Responsibilities:
 
 - Collect user input
 - Validate input
-- Call the appropriate `DBClient` method
+- Call the appropriate database client method
 - Display results
 - Handle exceptions
 
@@ -195,7 +195,7 @@ roadInfo
     ↓
 Enter road name
     ↓
-DBClient.getRoadInfo()
+DBLoader.getRoadInfo()
     ↓
 RoadInfo Records
     ↓
@@ -212,7 +212,7 @@ Displayed Results
 
 1. Create a new record class representing the query result.
 2. Create a printer class for displaying the result.
-3. Add a method to `DBClient` that executes the query and constructs record objects.
+3. Add a method to the appropriate database client that executes the query and constructs record objects.
 4. Create a new `Command` implementation.
 5. Register the command in the `COMMANDS` array within `CommandExecutor`.
 
@@ -223,7 +223,7 @@ User Input
     ↓
 Command
     ↓
-DBClient
+DBLoader / DBWriter / DBEraser
     ↓
 SQL Query
     ↓

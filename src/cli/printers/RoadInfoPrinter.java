@@ -10,9 +10,10 @@ public class RoadInfoPrinter {
     public RoadInfoPrinter() {
         this.tablePrinter = new TablePrinter(
                 new String[]{
-                    "Road Name", "Road Qualifier", "Speed Limit", "Lanes",
-                    "Street Class", "One Way", "Start Measure", "End Measure"
-                }
+                    "Road", "Speed Limit (km/h)", "Lanes", "Street Class",
+                    "One Way", "Start Measure", "End Measure",
+                },
+                new int[]{30, 20, 10, 15, 10, 15, 15}
         );
 
         this.tablePrinter.printHeader();
@@ -21,7 +22,7 @@ public class RoadInfoPrinter {
     public void printRow(RoadInfo roadInfo) {
         this.tablePrinter.printRow(
                 new String[]{
-                    roadInfo.roadName(), roadInfo.roadQualifier(),
+                    String.format("%s %s", roadInfo.roadName(), roadInfo.roadQualifier()),
                     Integer.toString(roadInfo.maxKmPerHour()),
                     Integer.toString(roadInfo.numLanes()),
                     roadInfo.streetClass(),

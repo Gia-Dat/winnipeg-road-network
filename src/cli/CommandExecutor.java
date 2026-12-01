@@ -94,8 +94,29 @@ public class CommandExecutor {
 
     private static void printCommands() {
         title("COMMANDS");
+
+        boolean insertHeaderPrinted = false;
+
         for (Command cmd : COMMANDS) {
-            System.out.printf("%s - %s\n", cmd.getKeyword(), cmd.getDescription());
+            if (cmd.getKeyword().toLowerCase().startsWith("insert")) {
+
+                if (!insertHeaderPrinted) {
+                    System.out.println("\n===== INSERT COMMANDS =====");
+                    insertHeaderPrinted = true;
+                }
+
+                System.out.printf(
+                    "%s - %s\n",
+                    cmd.getKeyword(),
+                    cmd.getDescription()
+                );
+            } else {
+                System.out.printf(
+                    "%s - %s\n",
+                    cmd.getKeyword(),
+                    cmd.getDescription()
+                );
+            }
         }
     }
 }

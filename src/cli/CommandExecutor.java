@@ -26,6 +26,7 @@ public class CommandExecutor {
         new GetRoadsByPartialMatch(),
         new GetAddressesByPartialMatch(),
         new GetNeighbourhoodsByPartialMatch(),
+        new GetSchoolDivisionsByPartialMatch(),
         new GetRoadInfo(),
         new ComputeLanePercentage(),
         new GetAboveAverageWards(),

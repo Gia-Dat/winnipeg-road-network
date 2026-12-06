@@ -433,6 +433,36 @@ public class DBLoader {
     }
 
     /**
+     * Returns all school divisions whose name contains the given keyword(s).
+     */
+    public ArrayList<SchoolDivision> getSchoolDivisionsByPartialMatch(
+        String partialSchoolDivisionName
+    ) throws SQLException {
+        final String query = """
+            SELECT DISTINCT *
+            FROM schoolDivision
+            WHERE name LIKE ?
+            ORDER BY name
+        """;
+
+        ArrayList<SchoolDivision> matchingDivisions = new ArrayList<>();
+
+        try (PreparedStatement statement = this.db.prepareStatement(query)) {
+            statement.setString(1, "%" + partialSchoolDivisionName + "%");
+
+            ResultSet results = statement.executeQuery();
+            while (results.next()) {
+                matchingDivisions.add(new SchoolDivision(
+                    results.getString("name"),
+                    results.getString("websiteUrl")
+                ));
+            }
+        }
+
+        return matchingDivisions;
+    }
+
+    /**
      * Returns detailed information for the first 30 segments of the road with
      * the given name (including speed limit information).
      */

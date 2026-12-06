@@ -406,6 +406,33 @@ public class DBLoader {
     }
 
     /**
+     * Returns all neighbourhoods whose name contains the given keyword(s).
+     */
+    public ArrayList<String> getNeighbourhoodsByPartialMatch(
+        String partialNeighbourhoodName
+    ) throws SQLException {
+        final String query = """
+            SELECT DISTINCT name
+            FROM neighbourhood
+            WHERE name LIKE ?
+            ORDER BY name
+        """;
+
+        ArrayList<String> neighbourhoodNames = new ArrayList<>();
+
+        try (PreparedStatement statement = this.db.prepareStatement(query)) {
+            statement.setString(1, "%" + partialNeighbourhoodName + "%");
+
+            ResultSet results = statement.executeQuery();
+            while (results.next()) {
+                neighbourhoodNames.add(results.getString("name"));
+            }
+        }
+
+        return neighbourhoodNames;
+    }
+
+    /**
      * Returns detailed information for the first 30 segments of the road with
      * the given name (including speed limit information).
      */

@@ -24,6 +24,7 @@ public class CommandExecutor {
 
     private static final LoadCommand[] LOAD_COMMANDS = {
         new GetRoadsByPartialMatch(),
+        new GetAddressesByPartialMatch(),
         new GetRoadInfo(),
         new ComputeLanePercentage(),
         new GetAboveAverageWards(),

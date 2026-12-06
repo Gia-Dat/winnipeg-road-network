@@ -1,6 +1,8 @@
 package database_client;
 
 import records.*;
+
+import javax.lang.model.type.ArrayType;
 import java.sql.*;
 import java.util.ArrayList;
 
@@ -363,6 +365,44 @@ public class DBLoader {
         }
 
         return similarNames;
+    }
+
+    /**
+     * Returns all addresses whose full description (street number, road name,
+     * and road qualifier) contains the given keyword(s).
+     */
+    public ArrayList<Address> getAddressesByPartialMatch(String address)
+        throws SQLException {
+        final String query = """
+            SELECT TOP 20 *
+            FROM address
+            WHERE CONCAT(streetNumber, ' ', roadName, ' ', roadQualifier) LIKE ?
+            ORDER BY roadName, streetNumber;
+        """;
+
+        ArrayList<Address> matchingAddresses = new ArrayList<>();
+
+        try (PreparedStatement statement = this.db.prepareStatement(query)) {
+            statement.setString(1, "%" + address + "%");
+
+            ResultSet results = statement.executeQuery();
+            while (results.next()) {
+                matchingAddresses.add(new Address(
+                    results.getInt("streetNumber"),
+                    results.getString("roadName"),
+                    results.getString("roadQualifier"),
+                    results.getString("neighbourhood"),
+                    results.getInt("neighbourhoodWard"),
+                    results.getString("schoolDivision"),
+                    results.getInt("schoolDivisionWard"),
+                    results.getString("plowZone"),
+                    results.getDouble("latitude"),
+                    results.getDouble("longitude")
+                ));
+            }
+        }
+
+        return matchingAddresses;
     }
 
     /**

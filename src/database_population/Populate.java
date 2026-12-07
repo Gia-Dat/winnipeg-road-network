@@ -1,6 +1,7 @@
+package database_population;
+
+import database_client.DBConnection;
 import java.io.BufferedReader;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -8,7 +9,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -19,48 +19,17 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Properties;
 import java.util.Set;
 import java.util.TreeSet;
 
 public class Populate {
 
-    private static final String DATA_FOLDER = "database_population/cleaned_data";
+    private static final String DATA_FOLDER = "cleaned_data";
     private static final String DDL_FILE = "sql/create-tables.sql";
     private static final int BATCH_SIZE = 5000;
 
     public static Connection connectDb() throws SQLException {
-        // Read username and password from auth.cfg
-        Properties prop = new Properties();
-        try (FileInputStream configFile = new FileInputStream("auth.cfg")) {
-            prop.load(configFile);
-        } catch (FileNotFoundException ex) {
-            System.out.println("Could not find auth.cfg");
-            System.exit(1);
-        } catch (IOException ex) {
-            System.out.println("Error reading auth.cfg");
-            System.exit(1);
-        }
-
-        String username = prop.getProperty("username");
-        String password = prop.getProperty("password");
-
-        if (username == null || password == null) {
-            System.out.println("Username or password not provided.");
-            System.exit(1);
-        }
-
-        String connectionUrl = "jdbc:sqlserver://uranium.cs.umanitoba.ca:1433;"
-                + "database=cs3380;"
-                + "user=" + username.trim() + ";"
-                + "password=" + password.trim() + ";"
-                + "encrypt=false;"
-                + "trustServerCertificate=false;"
-                + "loginTimeout=30;";
-
-        Connection conn = DriverManager.getConnection(connectionUrl);
-        conn.setAutoCommit(false);
-        return conn;
+        return new DBConnection().connection();
     }
 
     public static void insertRows(Connection conn, String tableName, String sql, List<Object[]> rows)
@@ -446,8 +415,6 @@ public class Populate {
                     conn, "address",
                     "INSERT INTO address (streetNumber, latitude, longitude, roadName, roadQualifier, neighbourhood, neighbourhoodWard, schoolDivision, schoolDivisionWard, plowZone) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     addrRows);
-
-            System.out.println("Skipped " + skipped + " address rows.");
 
         } catch (Exception e) {
             e.printStackTrace();

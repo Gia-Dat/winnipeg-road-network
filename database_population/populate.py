@@ -3,8 +3,8 @@ import pandas as pd
 import pyodbc
 
 
-DATA_FOLDER = "cleaned-data"
-DDL_FILE = "../sql/create-tables.sql"
+DATA_FOLDER = "database_population/cleaned_data"
+DDL_FILE = "sql/create-tables.sql"
 BATCH_SIZE = 5000
 
 
@@ -99,7 +99,7 @@ def main():
         df = df.dropna(
             subset=["street_name", "street_qualifier", "begin_measure", "end_measure"])
         df = df[(df["begin_measure"] >= 0) & (
-            df["end_measure"] >= df["begin_measure"])]
+                df["end_measure"] >= df["begin_measure"])]
 
         # Group by street name and qualifier to get total road range
         road_df = df.groupby(["street_name", "street_qualifier"], as_index=False).agg(
@@ -132,7 +132,7 @@ def main():
         # Segment
         df = pd.read_csv(f"{DATA_FOLDER}/road_block.csv")
         df = df.dropna(subset=["street_name", "street_qualifier", "begin_measure",
-                       "end_measure", "street_class", "number_of_lanes", "oneway"])
+                               "end_measure", "street_class", "number_of_lanes", "oneway"])
         df["begin_measure"] = df["begin_measure"].round(6)
         df["end_measure"] = df["end_measure"].round(6)
         df = df[(df["begin_measure"] >= 0) & (df["end_measure"] >=
@@ -164,11 +164,11 @@ def main():
         # SpeedLimit and SchoolZone
         df_sl = pd.read_csv(f"{DATA_FOLDER}/speed_limit.csv")
         df_sl = df_sl.dropna(subset=[
-                             "street_name", "street_qualifier", "begin_measure", "end_measure", "speed_limit"])
+            "street_name", "street_qualifier", "begin_measure", "end_measure", "speed_limit"])
         df_sl["begin_measure"] = df_sl["begin_measure"].round(6)
         df_sl["end_measure"] = df_sl["end_measure"].round(6)
         df_sl = df_sl[(df_sl["begin_measure"] >= 0) & (
-            df_sl["end_measure"] >= df_sl["begin_measure"]) & (df_sl["speed_limit"] >= 1)]
+                df_sl["end_measure"] >= df_sl["begin_measure"]) & (df_sl["speed_limit"] >= 1)]
         df_sl = df_sl.drop_duplicates(
             subset=["street_name", "street_qualifier", "begin_measure"])
 
@@ -184,11 +184,11 @@ def main():
         # Add any missing school zones into speedLimit first so FK not fail
         df_sz = pd.read_csv(f"{DATA_FOLDER}/school_zone.csv")
         df_sz = df_sz.dropna(subset=["street_name", "street_qualifier",
-                             "begin_measure", "end_measure", "school", "speed_limit"])
+                                     "begin_measure", "end_measure", "school", "speed_limit"])
         df_sz["begin_measure"] = df_sz["begin_measure"].round(6)
         df_sz["end_measure"] = df_sz["end_measure"].round(6)
         df_sz = df_sz[(df_sz["begin_measure"] >= 0) & (
-            df_sz["end_measure"] >= df_sz["begin_measure"]) & (df_sz["speed_limit"] >= 1)]
+                df_sz["end_measure"] >= df_sz["begin_measure"]) & (df_sz["speed_limit"] >= 1)]
         df_sz = df_sz.drop_duplicates(
             subset=["street_name", "street_qualifier", "begin_measure"])
 
@@ -262,7 +262,7 @@ def main():
         # Wards and Address
         df = pd.read_csv(f"{DATA_FOLDER}/addresses.csv")
         df = df.dropna(subset=["street_number", "street_name", "neighbourhood", "ward",
-                       "school_division", "school_division_ward", "latitude", "longitude"])
+                               "school_division", "school_division_ward", "latitude", "longitude"])
 
         # Convert ward names to integer IDs
         ward_names = sorted(df["ward"].astype(str).str.strip().unique())

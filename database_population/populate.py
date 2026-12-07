@@ -29,15 +29,35 @@ def connect_db():
         print("Username or password not provided.")
         sys.exit(1)
 
+    preferred_drivers = [
+        "ODBC Driver 18 for SQL Server",
+        "ODBC Driver 17 for SQL Server",
+        "SQL Server Native Client 11.0",
+        "ODBC Driver 13 for SQL Server",
+        "FreeTDS",
+        "SQL Server",
+    ]
+
+    installed = pyodbc.drivers()
+    driver = next((d for d in preferred_drivers if d in installed), None)
+
+    if not driver:
+        print(
+            f"No compatible SQL Server driver found. Installed drivers: {installed}")
+        sys.exit(1)
+
     conn_str = (
-        "DRIVER={ODBC Driver 18 for SQL Server};"
+        f"DRIVER={{{driver}}};"
         "SERVER=uranium.cs.umanitoba.ca,1433;"
         "DATABASE=cs3380;"
         f"UID={username};"
         f"PWD={password};"
     )
-    conn_str += ";TrustServerCertificate=yes;"
+    if "Driver 18" in driver:
+        conn_str += "TrustServerCertificate=yes;"
+
     return pyodbc.connect(conn_str, timeout=30, autocommit=False)
+
 
 def insert_rows(cursor, conn, table_name, sql, rows):
     # Insert data in batches so it runs faster on Uranium

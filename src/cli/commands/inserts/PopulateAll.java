@@ -31,7 +31,6 @@ public class PopulateAll implements WriteCommand {
                 "python",
                 "database_population/populate.py"
             );
-
             dbPopulator.inheritIO();
 
             Process dbPopulation = dbPopulator.start();
@@ -41,7 +40,6 @@ public class PopulateAll implements WriteCommand {
             } else {
                 success("Database successfully populated.");
             }
-
         } catch (IOException | InterruptedException e) {
             error(String.format(
                 "Database population failed: %s",

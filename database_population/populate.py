@@ -1,11 +1,12 @@
-import re
+import sys
 import pandas as pd
 import pyodbc
 
 
-DATA_FOLDER = "cleaned-data"
-DDL_FILE = "../sql/create-tables.sql"
+DATA_FOLDER = "database_population/cleaned_data"
+DDL_FILE = "sql/create-tables.sql"
 BATCH_SIZE = 5000
+
 
 def connect_db():
     # Read username and password from auth.cfg
@@ -29,28 +30,14 @@ def connect_db():
         sys.exit(1)
 
     conn_str = (
-        "DRIVER={SQL Server Native Client 11.0};"
+        "DRIVER={ODBC Driver 18 for SQL Server};"
         "SERVER=uranium.cs.umanitoba.ca,1433;"
         "DATABASE=cs3380;"
         f"UID={username};"
         f"PWD={password};"
     )
+    conn_str += ";TrustServerCertificate=yes;"
     return pyodbc.connect(conn_str, timeout=30, autocommit=False)
-
-
-def get_points(wkt_text):
-    # Extract (lon, lat) pairs from WKT string and return them as (lat, lon)
-    if not isinstance(wkt_text, str):
-        return []
-    matches = re.findall(r"(-?\d+\.\d+)\s+(-?\d+\.\d+)", wkt_text)
-    points = []
-    for lon, lat in matches:
-        lat_val = float(lat)
-        lon_val = float(lon)
-        if -90 <= lat_val <= 90 and -180 <= lon_val <= 180:
-            points.append((lat_val, lon_val))
-    return points
-
 
 def insert_rows(cursor, conn, table_name, sql, rows):
     # Insert data in batches so it runs faster on Uranium
@@ -87,12 +74,12 @@ def main():
     try:
         create_tables(cursor, conn)
 
-        # Road and RoadPoint
+        # Road
         df = pd.read_csv(f"{DATA_FOLDER}/road_segment.csv")
         df = df.dropna(
             subset=["street_name", "street_qualifier", "begin_measure", "end_measure"])
         df = df[(df["begin_measure"] >= 0) & (
-            df["end_measure"] >= df["begin_measure"])]
+                df["end_measure"] >= df["begin_measure"])]
 
         # Group by street name and qualifier to get total road range
         road_df = df.groupby(["street_name", "street_qualifier"], as_index=False).agg(
@@ -122,26 +109,10 @@ def main():
             road_rows,
         )
 
-        road_point_rows = []
-        for (name, qual), group in df.groupby(["street_name", "street_qualifier"]):
-            if (name, qual) not in valid_roads:
-                continue
-            idx = 0
-            for loc in group["location"]:
-                for lat, lon in get_points(loc):
-                    road_point_rows.append((name, qual, idx, lat, lon))
-                    idx += 1
-
-        insert_rows(
-            cursor, conn, "roadPoint",
-            "INSERT INTO roadPoint (roadName, roadQualifier, pointIndex, latitude, longitude) VALUES (?, ?, ?, ?, ?)",
-            road_point_rows,
-        )
-
-        # Segment and SegmentPoint
+        # Segment
         df = pd.read_csv(f"{DATA_FOLDER}/road_block.csv")
         df = df.dropna(subset=["street_name", "street_qualifier", "begin_measure",
-                       "end_measure", "street_class", "number_of_lanes", "oneway"])
+                               "end_measure", "street_class", "number_of_lanes", "oneway"])
         df["begin_measure"] = df["begin_measure"].round(6)
         df["end_measure"] = df["end_measure"].round(6)
         df = df[(df["begin_measure"] >= 0) & (df["end_measure"] >=
@@ -150,7 +121,6 @@ def main():
             subset=["street_name", "street_qualifier", "begin_measure"])
 
         seg_rows = []
-        seg_point_rows = []
         for row in df.itertuples(index=False):
             if (row.street_name, row.street_qualifier) not in valid_roads:
                 continue
@@ -164,35 +134,25 @@ def main():
                 int(row.number_of_lanes),
                 one_way,
             ))
-            points = get_points(row.location)
-            for idx, (lat, lon) in enumerate(points):
-                seg_point_rows.append((row.street_name, row.street_qualifier, float(
-                    row.begin_measure), idx, lat, lon))
 
         insert_rows(
             cursor, conn, "segment",
             "INSERT INTO segment (roadName, roadQualifier, startMeasure, endMeasure, streetClass, numLanes, oneWay) VALUES (?, ?, ?, ?, ?, ?, ?)",
             seg_rows,
         )
-        insert_rows(
-            cursor, conn, "segmentPoint",
-            "INSERT INTO segmentPoint (roadName, roadQualifier, segmentStartMeasure, pointIndex, latitude, longitude) VALUES (?, ?, ?, ?, ?, ?)",
-            seg_point_rows,
-        )
 
-        # SpeedLimit, SpeedLimitPoint, and SchoolZone
+        # SpeedLimit and SchoolZone
         df_sl = pd.read_csv(f"{DATA_FOLDER}/speed_limit.csv")
         df_sl = df_sl.dropna(subset=[
-                             "street_name", "street_qualifier", "begin_measure", "end_measure", "speed_limit"])
+            "street_name", "street_qualifier", "begin_measure", "end_measure", "speed_limit"])
         df_sl["begin_measure"] = df_sl["begin_measure"].round(6)
         df_sl["end_measure"] = df_sl["end_measure"].round(6)
         df_sl = df_sl[(df_sl["begin_measure"] >= 0) & (
-            df_sl["end_measure"] >= df_sl["begin_measure"]) & (df_sl["speed_limit"] >= 1)]
+                df_sl["end_measure"] >= df_sl["begin_measure"]) & (df_sl["speed_limit"] >= 1)]
         df_sl = df_sl.drop_duplicates(
             subset=["street_name", "street_qualifier", "begin_measure"])
 
         sl_map = {}
-        sl_point_rows = []
         for row in df_sl.itertuples(index=False):
             if (row.street_name, row.street_qualifier) not in valid_roads:
                 continue
@@ -200,18 +160,15 @@ def main():
                    float(row.begin_measure))
             sl_map[key] = (row.street_name, row.street_qualifier, float(
                 row.begin_measure), float(row.end_measure), int(row.speed_limit))
-            for idx, (lat, lon) in enumerate(get_points(row.location)):
-                sl_point_rows.append((row.street_name, row.street_qualifier, float(
-                    row.begin_measure), idx, lat, lon))
 
-        # Add any missing school zones into speedLimit first so FK doesn't fail
+        # Add any missing school zones into speedLimit first so FK not fail
         df_sz = pd.read_csv(f"{DATA_FOLDER}/school_zone.csv")
         df_sz = df_sz.dropna(subset=["street_name", "street_qualifier",
-                             "begin_measure", "end_measure", "school", "speed_limit"])
+                                     "begin_measure", "end_measure", "school", "speed_limit"])
         df_sz["begin_measure"] = df_sz["begin_measure"].round(6)
         df_sz["end_measure"] = df_sz["end_measure"].round(6)
         df_sz = df_sz[(df_sz["begin_measure"] >= 0) & (
-            df_sz["end_measure"] >= df_sz["begin_measure"]) & (df_sz["speed_limit"] >= 1)]
+                df_sz["end_measure"] >= df_sz["begin_measure"]) & (df_sz["speed_limit"] >= 1)]
         df_sz = df_sz.drop_duplicates(
             subset=["street_name", "street_qualifier", "begin_measure"])
 
@@ -224,9 +181,6 @@ def main():
             if key not in sl_map:
                 sl_map[key] = (row.street_name, row.street_qualifier, float(
                     row.begin_measure), float(row.end_measure), int(row.speed_limit))
-                for idx, (lat, lon) in enumerate(get_points(row.location)):
-                    sl_point_rows.append((row.street_name, row.street_qualifier, float(
-                        row.begin_measure), idx, lat, lon))
             sz_rows.append((
                 row.street_name,
                 row.street_qualifier,
@@ -242,17 +196,12 @@ def main():
             list(sl_map.values()),
         )
         insert_rows(
-            cursor, conn, "speedLimitPoint",
-            "INSERT INTO speedLimitPoint (roadName, roadQualifier, speedLimitStartMeasure, pointIndex, latitude, longitude) VALUES (?, ?, ?, ?, ?, ?)",
-            sl_point_rows,
-        )
-        insert_rows(
             cursor, conn, "schoolZone",
             "INSERT INTO schoolZone (roadName, roadQualifier, startMeasure, schoolName, effectiveDaysDesc, effectiveTimesDesc) VALUES (?, ?, ?, ?, ?, ?)",
             sz_rows,
         )
 
-        # PlowZone and PlowZonePoint
+        # PlowZone
         df = pd.read_csv(
             f"{DATA_FOLDER}/plow_zone.csv").dropna(subset=["plow_zone"])
         pz_rows = []
@@ -261,69 +210,39 @@ def main():
             pz_rows.append((zone, f"Zone {zone}"))
             valid_pz.add(zone)
 
-        pz_point_rows = []
-        for zone, group in df.groupby("plow_zone"):
-            z = str(zone).strip()
-            idx = 0
-            for loc in group["location"]:
-                for lat, lon in get_points(loc):
-                    pz_point_rows.append((z, idx, lat, lon))
-                    idx += 1
-
         insert_rows(cursor, conn, "plowZone",
                     "INSERT INTO plowZone (zoneID, name) VALUES (?, ?)", pz_rows)
-        insert_rows(
-            cursor, conn, "plowZonePoint",
-            "INSERT INTO plowZonePoint (zoneID, pointIndex, latitude, longitude) VALUES (?, ?, ?, ?)",
-            pz_point_rows,
-        )
 
-        # SchoolDivision and SchoolDivisionPoint
+        # SchoolDivision
         df = pd.read_csv(
             f"{DATA_FOLDER}/school_division.csv").dropna(subset=["name", "website"])
         sd_rows = []
-        sd_point_rows = []
         valid_sd = set()
         for row in df.itertuples(index=False):
             name = str(row.name).strip()
             sd_rows.append((name, str(row.website).strip()))
             valid_sd.add(name)
-            for idx, (lat, lon) in enumerate(get_points(row.location)):
-                sd_point_rows.append((name, idx, lat, lon))
 
         insert_rows(cursor, conn, "schoolDivision",
                     "INSERT INTO schoolDivision (name, websiteUrl) VALUES (?, ?)", sd_rows)
-        insert_rows(
-            cursor, conn, "schoolDivisionPoint",
-            "INSERT INTO schoolDivisionPoint (schoolDivisionName, pointIndex, latitude, longitude) VALUES (?, ?, ?, ?)",
-            sd_point_rows,
-        )
 
-        # Neighbourhood and NeighbourhoodPoint
+        # Neighbourhood
         df = pd.read_csv(
             f"{DATA_FOLDER}/neighborhood.csv").dropna(subset=["name"])
         nb_rows = []
-        nb_point_rows = []
         valid_nb = set()
         for row in df.itertuples(index=False):
             name = str(row.name).strip()
             nb_rows.append((name,))
             valid_nb.add(name)
-            for idx, (lat, lon) in enumerate(get_points(row.location)):
-                nb_point_rows.append((name, idx, lat, lon))
 
         insert_rows(cursor, conn, "neighbourhood",
                     "INSERT INTO neighbourhood (name) VALUES (?)", nb_rows)
-        insert_rows(
-            cursor, conn, "neighbourhoodPoint",
-            "INSERT INTO neighbourhoodPoint (neighbourhoodName, pointIndex, latitude, longitude) VALUES (?, ?, ?, ?)",
-            nb_point_rows,
-        )
 
         # Wards and Address
         df = pd.read_csv(f"{DATA_FOLDER}/addresses.csv")
         df = df.dropna(subset=["street_number", "street_name", "neighbourhood", "ward",
-                       "school_division", "school_division_ward", "latitude", "longitude"])
+                               "school_division", "school_division_ward", "latitude", "longitude"])
 
         # Convert ward names to integer IDs
         ward_names = sorted(df["ward"].astype(str).str.strip().unique())

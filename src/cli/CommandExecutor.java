@@ -43,6 +43,7 @@ public class CommandExecutor {
     };
 
     private static final WriteCommand[] INSERT_COMMANDS = {
+            new PopulateAll(),
             new InsertRoad(),
             new InsertSegment(),
             new InsertSpeedLimit(),

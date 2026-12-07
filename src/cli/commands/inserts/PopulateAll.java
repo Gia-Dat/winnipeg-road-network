@@ -1,4 +1,5 @@
 package cli.commands.inserts;
+
 import cli.commands.interfaces.WriteCommand;
 import cli.exceptions.PrimaryKeyException;
 import cli.helpers.ParsingHelper;
@@ -10,8 +11,7 @@ import static cli.helpers.ConsoleFeedbackHelper.*;
 
 public class PopulateAll implements WriteCommand {
     private static final String KEYWORD = "populateAll";
-    private static final String DESCRIPTION
-        = "Populates all tables using the City's of Winnipeg's data.";
+    private static final String DESCRIPTION = "Populates all tables using the City's of Winnipeg's data.";
 
     @Override
     public String getKeyword() {
@@ -25,12 +25,11 @@ public class PopulateAll implements WriteCommand {
 
     @Override
     public void execute(ParsingHelper in, DBWriter dbw, DBLoader dbl)
-        throws SQLException, PrimaryKeyException {
+            throws SQLException, PrimaryKeyException {
         try {
             ProcessBuilder dbPopulator = new ProcessBuilder(
-                "python",
-                "database_population/populate.py"
-            );
+                    "python",
+                    "database_population/Populate.java");
             dbPopulator.inheritIO();
 
             Process dbPopulation = dbPopulator.start();
@@ -42,9 +41,8 @@ public class PopulateAll implements WriteCommand {
             }
         } catch (IOException | InterruptedException e) {
             error(String.format(
-                "Database population failed: %s",
-                e.getMessage()
-            ));
+                    "Database population failed: %s",
+                    e.getMessage()));
         }
     }
 }

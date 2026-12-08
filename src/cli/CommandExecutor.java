@@ -39,7 +39,8 @@ public class CommandExecutor {
         new GetSharedNeighbourhoods(),
         new GetAddressesBySchoolDivision(),
         new GetNeighbourhoodsWithPartialPlowZoneCoverage(),
-        new GetUncoveredNeighbourhoods()
+        new GetUncoveredNeighbourhoods(),
+        new GetRiskySchoolZones()
     };
 
     private static final WriteCommand[] INSERT_COMMANDS = {

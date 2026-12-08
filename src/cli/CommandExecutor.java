@@ -40,7 +40,8 @@ public class CommandExecutor {
         new GetAddressesBySchoolDivision(),
         new GetNeighbourhoodsWithPartialPlowZoneCoverage(),
         new GetUncoveredNeighbourhoods(),
-        new GetRiskySchoolZones()
+        new GetRiskySchoolZones(),
+        new GetRoadsWithMostSpeedLimitChanges()
     };
 
     private static final WriteCommand[] INSERT_COMMANDS = {

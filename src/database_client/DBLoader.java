@@ -868,4 +868,40 @@ public class DBLoader {
             return riskySchoolZones;
         }
     }
+
+    public ArrayList<RoadSpeedLimitChanges> getRoadsWithMostSpeedLimitChanges() throws SQLException {
+        final String query = """
+                    WITH sl AS (
+                        SELECT roadName, roadQualifier, COUNT(*) AS changes
+                        FROM SpeedLimit GROUP BY roadName, roadQualifier
+                    ),
+                    sz AS (
+                        SELECT roadName, roadQualifier, COUNT(*) AS zones
+                        FROM SchoolZone GROUP BY roadName, roadQualifier
+                    )
+                    
+                    SELECT TOP 50 r.name, r.qualifier,
+                           COALESCE(sl.changes, 0) AS speedLimitChanges,
+                           COALESCE(sz.zones, 0)   AS schoolZoneCount
+                    FROM Road r
+                    LEFT JOIN sl ON sl.roadName = r.name AND sl.roadQualifier = r.qualifier
+                    LEFT JOIN sz ON sz.roadName = r.name AND sz.roadQualifier = r.qualifier
+                    ORDER BY speedLimitChanges DESC;
+                """;
+
+        try (Statement statement = this.db.createStatement()) {
+            ResultSet results = statement.executeQuery(query);
+
+            ArrayList<RoadSpeedLimitChanges> speedLimitChanges = new ArrayList<>();
+            while (results.next()) {
+                speedLimitChanges.add(new RoadSpeedLimitChanges(
+                        results.getString("name"),
+                        results.getString("qualifier"),
+                        results.getInt("speedLimitChanges"),
+                        results.getInt("schoolZoneCount")
+                ));
+            }
+            return speedLimitChanges;
+        }
+    }
 }

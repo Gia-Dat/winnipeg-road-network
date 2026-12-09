@@ -22,7 +22,7 @@ public class ComputeLanePercentage implements LoadCommand {
     @Override
     public void execute(ParsingHelper in, DBLoader db) throws SQLException {
         String roadName = in.getString("Enter road name: ");
-        String roadQualifier = in.getString("Enter road qualifier: ");
+        String roadQualifier = in.getString("Enter road qualifier (e.g. A, B): ");
         int numLanes = in.getPositiveInt("Enter number of lanes: ");
 
         double percentage = db.getLaneCountPercentage(

@@ -8,7 +8,8 @@ public class MultiPZNeighbourhoodPrinter {
         this.tablePrinter = new TablePrinter(
                 new String[]{
                     "Neighbourhood Name", "(#) Plow Zones Assigned"
-                }
+                },
+                new int[]{35, 35}
         );
 
         this.tablePrinter.printHeader();

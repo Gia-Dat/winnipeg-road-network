@@ -43,7 +43,7 @@ Main
  ├─ DBConnection
  │   └─ Reads auth.cfg
  ├─ JDBC Connection
- ├─ DBClient
+ ├─ Database Client Module
  └─ CommandExecutor
 ```
 
@@ -60,7 +60,7 @@ CommandExecutor
     ↓
 Command
     ↓
-DBLoader / DBWriter / DBEraser
+Database Client Module
     ↓
 SQL Query
     ↓
@@ -85,7 +85,7 @@ Responsible for:
 - Creating the JDBC connection
 - Returning the database connection to the application
 
-### DBLoader / DBWriter / DBEraser
+### Database Client Module
 
 Responsible for:
 
@@ -136,7 +136,7 @@ Converts exceptions into user-friendly error messages.
 The database is populated using:
 
 ```text
-database_population/populate.py
+src/database_population/Populate.java
 ```
 
 Responsibilities:
@@ -160,27 +160,20 @@ Current batch size:
 
 ```text
 Road
- ├─ RoadPoint
  ├─ Segment
- │   └─ SegmentPoint
  ├─ SpeedLimit
- │   ├─ SpeedLimitPoint
  │   └─ SchoolZone
- │
  └─ Address
 
 Neighbourhood
  ├─ NeighbourhoodWard
- ├─ NeighbourhoodPoint
  └─ Address
 
 SchoolDivision
  ├─ SchoolDivisionWard
- ├─ SchoolDivisionPoint
  └─ Address
 
 PlowZone
- ├─ PlowZonePoint
  └─ Address
 ```
 
@@ -223,7 +216,7 @@ User Input
     ↓
 Command
     ↓
-DBLoader / DBWriter / DBEraser
+Database Client
     ↓
 SQL Query
     ↓
